@@ -122,12 +122,24 @@ export default function PdfDocument({
     viewerRef.current = viewer;
     let pages = 0;
     let fitting = true;
+    /** Larghezza della prima pagina a scala 1, letta una volta all'apertura (pixel CSS). */
+    let baseWidth = 0;
+    /** Larghezza del riquadro dell'ultimo adattamento (le barre di Safari cambiano solo l'altezza). */
+    let lastWidth = 0;
 
-    /** Scala "a tutta larghezza" senza cambiare quella attuale. */
+    /**
+     * Scala "a tutta larghezza" dalle dimensioni del PDF, non dalla pagina
+     * mentre si ingrandisce: non può diventare 0, infinita o non numerica
+     * (altrimenti zoom e pulsanti restavano bloccati).
+     */
     const fitScale = () => {
-      const page = viewer.getPageView(0);
-      if (!page) return viewer.currentScale;
-      return (container.clientWidth / page.width) * page.scale;
+      const fit = baseWidth ? container.clientWidth / baseWidth : NaN;
+      return Number.isFinite(fit) && fit > 0 ? fit : viewer.currentScale;
+    };
+
+    const fitWidth = () => {
+      lastWidth = container.clientWidth;
+      viewer.currentScaleValue = "page-width";
     };
 
     const labelPages = () => {
@@ -142,7 +154,10 @@ export default function PdfDocument({
     };
 
     eventBus.on("pagesinit", () => {
-      viewer.currentScaleValue = "page-width";
+      // in pixel CSS a scala 1 (le unità di PDF.js, non i punti del PDF)
+      const page = viewer.getPageView(0);
+      if (page?.width && page.scale) baseWidth = page.width / page.scale;
+      fitWidth();
       labelPages();
     });
     eventBus.on(
@@ -150,6 +165,10 @@ export default function PdfDocument({
       ({ scale, presetValue }: { scale: number; presetValue?: string }) => {
         fitting = presetValue === "page-width";
         const next = { scale, fit: fitting ? scale : fitScale() };
+        if (!Number.isFinite(next.scale) || !Number.isFinite(next.fit)) {
+          fitWidth();
+          return;
+        }
         zoomRef.current = next;
         setZoom(next);
       },
@@ -158,20 +177,28 @@ export default function PdfDocument({
     // Con un'altra larghezza (rotazione, finestra) la pagina torna a tutta
     // larghezza solo se l'utente non l'aveva ingrandita.
     const resize = new ResizeObserver(() => {
-      if (pages && fitting) viewer.currentScaleValue = "page-width";
+      if (pages && fitting && container.clientWidth !== lastWidth) fitWidth();
     });
     resize.observe(container);
 
-    /** Scala entro i limiti: non più piccola della larghezza, al massimo PDF_MAX_ZOOM volte. */
+    /**
+     * Scala entro i limiti: non più piccola della larghezza, al massimo
+     * PDF_MAX_ZOOM volte. 1 (nessun cambio) se i valori non sono validi.
+     */
     const clampFactor = (factor: number) => {
       const { scale, fit } = zoomRef.current;
       const target = Math.min(
         Math.max(scale * factor, fit),
         fit * PDF_MAX_ZOOM,
       );
-      return target / scale;
+      const result = target / scale;
+      return Number.isFinite(result) && result > 0 ? result : 1;
     };
 
+    // PDF.js arrotonda la scala al centesimo: i piccoli passi del pizzico
+    // si accumulano finché cambiano davvero la scala (come nel visualizzatore
+    // di Firefox), altrimenti andrebbero persi
+    let pinchFactor = 1;
     new pdfjsLib.TouchManager({
       container,
       signal: abort.signal,
@@ -183,15 +210,35 @@ export default function PdfDocument({
         dx: number,
         dy: number,
       ) => {
+        pinchFactor *= distance / previous;
+        const factor = clampFactor(pinchFactor);
+        const { scale } = zoomRef.current;
+        if (Math.round(scale * factor * 100) === Math.round(scale * 100)) {
+          if (dx || dy) viewer.panBy(dx, dy);
+          return;
+        }
+        pinchFactor = 1;
         viewer.updateScale({
           drawingDelay: ZOOM_DRAWING_DELAY,
-          scaleFactor: clampFactor(distance / previous),
+          scaleFactor: factor,
           origin,
           pan: [dx, dy],
         });
       },
+      onPinchEnd: () => {
+        pinchFactor = 1;
+      },
       onPanning: (dx: number, dy: number) => viewer.panBy(dx, dy),
     });
+
+    // Safari su iPhone: il pizzico sul documento non deve ingrandire tutta
+    // la pagina (eventi gesture solo di WebKit)
+    for (const type of ["gesturestart", "gesturechange", "gestureend"]) {
+      container.addEventListener(type, (event) => event.preventDefault(), {
+        passive: false,
+        signal: abort.signal,
+      });
+    }
 
     // Ctrl/Cmd + rotellina e pizzico del trackpad (che arriva come ctrl + rotellina)
     container.addEventListener(
@@ -238,9 +285,12 @@ export default function PdfDocument({
     const { scale, fit } = zoomRef.current;
     const target = Math.min(Math.max(scale * factor, fit), fit * PDF_MAX_ZOOM);
     // a tutta larghezza si torna con il valore predefinito di PDF.js, così
-    // segue anche i cambi di larghezza
-    if (target <= fit * 1.001) viewer.currentScaleValue = "page-width";
-    else viewer.currentScale = target;
+    // segue anche i cambi di larghezza; con valori non validi si riparte da lì
+    if (!Number.isFinite(target) || target <= fit * 1.001) {
+      viewer.currentScaleValue = "page-width";
+    } else {
+      viewer.currentScale = target;
+    }
   };
 
   const percent = Math.round((zoom.scale / zoom.fit) * 100);
