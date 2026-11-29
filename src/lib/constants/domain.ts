@@ -651,6 +651,14 @@ export type JourneySessionType = (typeof JOURNEY_SESSION_TYPES)[number];
 export const JOURNEY_SESSION_STATUSES = ["todo", "done", "skipped"] as const;
 export type JourneySessionStatus = (typeof JOURNEY_SESSION_STATUSES)[number];
 /**
+ * Tipo di appuntamento di una sessione (migrazione
+ * 20261129000000_tipo_appuntamento.sql): online (videochiamata Meet,
+ * predefinito) o in ambulatorio, dove il link Meet non serve e non arriva
+ * al cliente.
+ */
+export const JOURNEY_APPOINTMENT_TYPES = ["online", "in_person"] as const;
+export type JourneyAppointmentType = (typeof JOURNEY_APPOINTMENT_TYPES)[number];
+/**
  * Giorni dalla fine del percorso concluso entro cui si suggerisce
  * l'estensione (senza onboarding, con omaggio aggiunto); oltre, la ripresa.
  * DA CONFERMARE: in futuro impostazione dello studio.

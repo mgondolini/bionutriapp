@@ -12,6 +12,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { redirectIfSignedOut } from "@/lib/auth/session-expired";
 import {
+  JOURNEY_APPOINTMENT_TYPES,
   JOURNEY_NOTE_MAX,
   JOURNEY_SESSION_STATUSES,
 } from "@/lib/constants/domain";
@@ -73,18 +74,21 @@ function valuesOf(session: StaffSessionView): SessionFormValues {
     date: session.date,
     time: session.time ?? "",
     status: session.status,
+    appointmentType: session.appointmentType,
     note: session.note ?? "",
   };
 }
 
 /**
- * Dettaglio del check selezionato (A17, A19) in tre passaggi, uno sotto
- * l'altro: 1) data, ora, stato e nota, salvati con la stessa Server Action
- * di prima (un cambio di data o ora arriva al cliente con una push);
- * 2) l'evento in Google Calendar, che crea il Meet (abilitato con il
- * passaggio 1 salvato e l'ora); 3) il link Meet incollato nell'app. Con lo
- * stato Completata o Saltata i passaggi 2 e 3 non servono e non compaiono
- * (un link già salvato resta nei dati).
+ * Dettaglio del check selezionato (A17, A19) in passaggi, uno sotto
+ * l'altro: 1) tipo di appuntamento, data, ora, stato e nota, salvati con la
+ * stessa Server Action di prima (un cambio di data o ora arriva al cliente
+ * con una push); 2) l'evento in Google Calendar, che per l'online crea il
+ * Meet (abilitato con il passaggio 1 salvato e l'ora); 3) solo online, il
+ * link Meet incollato nell'app. Cambiare il tipo rimette da fare anche il
+ * passaggio 2 (l'evento va rifatto). In ambulatorio un link già salvato
+ * resta nei dati ma non compare, né qui né al cliente. Con lo stato
+ * Completata o Saltata i passaggi 2 e 3 non servono e non compaiono.
  */
 export function SessionDetail({
   session,
@@ -101,6 +105,8 @@ export function SessionDetail({
   /** Esito dell'ultimo salvataggio in questo pannello (null = nessuno). */
   const [lastSave, setLastSave] = useState<"saved" | "notified" | null>(null);
   const [calendarOpened, setCalendarOpened] = useState(false);
+  /** Tipo cambiato in questo pannello: l'evento in calendario va rifatto. */
+  const [typeChanged, setTypeChanged] = useState(false);
   const form = useForm<SessionFormValues>({
     resolver: zodResolver(sessionFormSchema, undefined, {
       raw: true,
@@ -109,19 +115,25 @@ export function SessionDetail({
   });
   const dirty = form.formState.isDirty;
   const status = useWatch({ control: form.control, name: "status" });
+  const appointmentType = useWatch({
+    control: form.control,
+    name: "appointmentType",
+  });
+  const online = appointmentType === "online";
   const savedTime = form.formState.defaultValues?.time ?? "";
   const name = sessionLabel(session.name);
-  const meetingUrl = session.meetingUrl;
+  // in ambulatorio il link resta nei dati ma non si usa
+  const meetingUrl = online ? session.meetingUrl : null;
   const event = staffEvent(session, client, meetingUrl);
   const duration = t.admin.durationValue(event.durationMinutes);
 
   // passaggi: 1 fatto quando non ci sono modifiche da salvare; 2 quando
-  // l'evento è stato aperto (o c'è già un link, quindi è stato creato);
-  // 3 quando il link è salvato
+  // l'evento è stato aperto (o c'è già un link, quindi è stato creato, se
+  // il tipo non è cambiato); 3, solo online, quando il link è salvato
   const step1: StepState = dirty ? "active" : "done";
   const canOpenCalendar = !dirty && savedTime !== "";
   const step2: StepState =
-    calendarOpened || meetingUrl
+    calendarOpened || (meetingUrl && !typeChanged)
       ? "done"
       : canOpenCalendar
         ? "active"
@@ -132,7 +144,9 @@ export function SessionDetail({
       ? "active"
       : "locked";
   const open = status === "todo";
-  const doneCount = [step1, step2, step3].filter((s) => s === "done").length;
+  const steps = online ? [step1, step2, step3] : [step1, step2];
+  const doneCount = steps.filter((s) => s === "done").length;
+  const ready = doneCount === steps.length;
 
   const onSubmit = form.handleSubmit((values) => {
     setError(null);
@@ -209,8 +223,12 @@ export function SessionDetail({
           {st.header(name, formatLongDate(session.date), duration)}
         </h3>
         {open ? (
-          <StepChip tone={doneCount === 3 ? "mint" : "muted"}>
-            {doneCount === 3 ? st.ready : st.progress(doneCount)}
+          <StepChip tone={ready ? "mint" : "muted"}>
+            {ready
+              ? online
+                ? st.ready
+                : st.readyInPerson
+              : st.progress(doneCount, steps.length)}
           </StepChip>
         ) : (
           <StepChip tone="muted">
@@ -220,6 +238,32 @@ export function SessionDetail({
       </div>
 
       <Step n={1} state={step1} title={st.details.title} chip={detailsChip}>
+        <Controller
+          name="appointmentType"
+          control={form.control}
+          render={({ field }) => (
+            <div className="flex flex-col gap-2">
+              <span className="text-[13px] font-semibold">
+                {st.details.appointmentLabel}
+              </span>
+              <SegmentedControl
+                label={st.details.appointmentLabel}
+                value={field.value}
+                onChange={(value) => {
+                  if (value === field.value) return;
+                  field.onChange(value);
+                  setCalendarOpened(false);
+                  setTypeChanged(true);
+                }}
+                disabled={isPending}
+                options={JOURNEY_APPOINTMENT_TYPES.map((value) => ({
+                  value,
+                  label: st.details.appointment[value],
+                }))}
+              />
+            </div>
+          )}
+        />
         <div className="grid gap-4 md:grid-cols-[11rem_9rem_minmax(0,1fr)] md:items-start">
           <div className="flex flex-col gap-2">
             <Controller
@@ -374,7 +418,9 @@ export function SessionDetail({
                     ? st.calendar.needSave
                     : savedTime === ""
                       ? st.calendar.needTime
-                      : st.calendar.hint}
+                      : online
+                        ? st.calendar.hint
+                        : st.calendar.hintInPerson}
               </p>
               <Button
                 type="button"
@@ -387,19 +433,21 @@ export function SessionDetail({
               </Button>
             </div>
           </Step>
-          <Step
-            n={3}
-            state={step3}
-            title={st.meet.title}
-            chip={stateChip(step3)}
-          >
-            <MeetStepContent
-              key={`${session.id}-${meetingUrl}`}
-              sessionId={session.id}
-              savedUrl={meetingUrl}
-              locked={step3 === "locked"}
-            />
-          </Step>
+          {online ? (
+            <Step
+              n={3}
+              state={step3}
+              title={st.meet.title}
+              chip={stateChip(step3)}
+            >
+              <MeetStepContent
+                key={`${session.id}-${meetingUrl}`}
+                sessionId={session.id}
+                savedUrl={meetingUrl}
+                locked={step3 === "locked"}
+              />
+            </Step>
+          ) : null}
         </>
       ) : (
         <p className="rounded-[20px] bg-card px-6 py-5 text-[15px] text-admin-muted">

@@ -4,6 +4,7 @@ import type { PhotoSetState } from "@/lib/photos/status";
 
 import {
   JOURNEY_EXTENSION_THRESHOLD_DAYS,
+  type JourneyAppointmentType,
   type JourneyDuration,
   type JourneyGiftMode,
   type JourneyKind,
@@ -57,7 +58,12 @@ export type StaffSessionView = {
   status: JourneySessionStatus;
   state: SessionState;
   note: string | null;
-  /** Link Meet di questa sessione (uno per check). */
+  /** Online (con il link Meet) o in ambulatorio. */
+  appointmentType: JourneyAppointmentType;
+  /**
+   * Link Meet di questa sessione (uno per check); resta nei dati anche se
+   * la sessione passa in ambulatorio, ma allora il pannello non lo mostra.
+   */
   meetingUrl: string | null;
   /** Check con le foto: stato del set per il segno "Foto" (A17); aggiunto dalla pagina. */
   photo?: PhotoSetState;
@@ -131,6 +137,7 @@ function toStaffJourney(
       note: session.note,
       meetingUrl: session.meeting_url,
       meetingSource: session.meeting_source as MeetingSource | null,
+      appointmentType: session.appointment_type as JourneyAppointmentType,
     })),
   );
   const names = sessionNames(dated, "staff");
@@ -444,7 +451,8 @@ async function loadOwnedSession(
 }
 
 /**
- * Data, ora, stato e nota di una sessione. La data uguale a quella calcolata
+ * Data, ora, stato, tipo di appuntamento e nota di una sessione (senza il
+ * tipo resta quello salvato). La data uguale a quella calcolata
  * non conta come modifica. Se data effettiva o ora cambiano, il cliente
  * riceve subito la push (anche per un ripristino). La sessione di
  * onboarding segnata come completata porta il cliente da Onboarding a In
@@ -458,6 +466,7 @@ export async function updateSession(
     time: string | null;
     status: JourneySessionStatus;
     note: string | null;
+    appointmentType?: JourneyAppointmentType;
   },
 ): Promise<Result<{ clientId: string; stageChanged: boolean }>> {
   const loaded = await loadOwnedSession(studioId, input.sessionId);
@@ -473,6 +482,7 @@ export async function updateSession(
     time: input.time,
     status: input.status,
     note: input.note,
+    appointmentType: input.appointmentType,
   });
   if (
     input.status === "todo" &&

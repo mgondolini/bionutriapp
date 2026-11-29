@@ -19,7 +19,7 @@ import { createClient } from "@/lib/supabase/server";
 const JOURNEY_COLUMNS =
   "id, client_id, previous_journey_id, kind, duration_months, start_date, end_date, include_onboarding, gift_mode, status, concluded_at, created_at";
 const SESSION_COLUMNS =
-  "id, journey_id, position, type, calculated_date, custom_date, session_time, status, note, meeting_url, meeting_source";
+  "id, journey_id, position, type, calculated_date, custom_date, session_time, status, note, meeting_url, meeting_source, appointment_type";
 
 /** Percorsi del cliente con le sessioni, dal più vecchio. */
 export async function listJourneysOfClient(clientId: string) {
@@ -198,6 +198,8 @@ export async function updateSession(
     time: string | null;
     status: string;
     note: string | null;
+    /** Senza, il tipo di appuntamento resta quello salvato. */
+    appointmentType?: string;
   },
 ) {
   const supabase = await createClient();
@@ -208,6 +210,9 @@ export async function updateSession(
       session_time: values.time,
       status: values.status,
       note: values.note,
+      ...(values.appointmentType
+        ? { appointment_type: values.appointmentType }
+        : {}),
     })
     .eq("id", sessionId);
   if (error) throw error;

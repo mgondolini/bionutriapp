@@ -664,6 +664,7 @@ export type Database = {
       };
       journey_sessions: {
         Row: {
+          appointment_type: string;
           calculated_date: string;
           client_id: string;
           created_at: string;
@@ -684,6 +685,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          appointment_type?: string;
           calculated_date: string;
           client_id: string;
           created_at?: string;
@@ -703,6 +705,7 @@ export type Database = {
           updated_by?: string | null;
         };
         Update: {
+          appointment_type?: string;
           calculated_date?: string;
           client_id?: string;
           created_at?: string;

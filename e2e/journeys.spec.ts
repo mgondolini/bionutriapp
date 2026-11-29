@@ -381,7 +381,7 @@ test("lo staff segue i tre passaggi: dettagli, Google Calendar, link Meet", asyn
     .click();
   await expect(
     page.getByText(
-      "Nessuna videochiamata da preparare: il check è segnato come Completata.",
+      "Nessun appuntamento da preparare: il check è segnato come Completata.",
     ),
   ).toBeVisible();
   await expect(page.getByLabel("Link Google Meet")).toHaveCount(0);
@@ -425,6 +425,92 @@ test("il cliente vede il link solo sul prossimo check", async ({ browser }) => {
   expect(ics).toContain(`URL:${SESSION_MEET}`);
   expect(ics).not.toContain("ATTENDEE");
   await device.context.close();
+});
+
+test("in ambulatorio il passaggio del link sparisce e il cliente non vede il Meet", async ({
+  page,
+  context,
+  browser,
+}) => {
+  await context.route("https://calendar.google.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<p>Calendar</p>" }),
+  );
+  await login(page, OWNER.email, OWNER.password);
+  await expect(page).toHaveURL(/\/admin/);
+  await openJourneyTab(page, client.clientId);
+
+  // il check omaggio ha il link: online, tre passaggi fatti
+  await expect(page.getByText("Pronto: il cliente vede il link")).toBeVisible();
+  const kind = page.getByRole("group", { name: "Tipo di appuntamento" });
+  await expect(kind.getByRole("button", { name: "Online" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  // in ambulatorio: niente passaggio 3, il passaggio 1 va salvato e il 2 rifatto
+  await kind.getByRole("button", { name: "In ambulatorio" }).click();
+  await expect(page.getByLabel("Link Google Meet")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Collega il link Meet" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText("Salva prima i dettagli della sessione."),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: /^Salva( e notifica il cliente)?$/ })
+    .click();
+  await expect(page.getByText("Sessione salvata")).toBeVisible();
+  await expect(page.getByText("1 di 2 passaggi")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Crea l’appuntamento in calendario" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "Si apre Google Calendar con l’evento già compilato e il cliente invitato. Salvalo.",
+    ),
+  ).toBeVisible();
+
+  // l'evento non porta il link Meet salvato
+  const [popup] = await Promise.all([
+    page.waitForEvent("popup"),
+    page.getByRole("button", { name: "Apri in Google Calendar" }).click(),
+  ]);
+  const href = new URL(popup.url());
+  expect(href.searchParams.get("location")).toBeNull();
+  expect(href.searchParams.get("details")).not.toContain(SESSION_MEET);
+  await popup.close();
+  await expect(
+    page.getByText("Pronto: appuntamento in calendario"),
+  ).toBeVisible();
+
+  // il link resta nei dati, ma il cliente non lo vede
+  const { data } = await adminClient()
+    .from("journey_sessions")
+    .select("meeting_url, appointment_type")
+    .eq("client_id", client.clientId)
+    .eq("meeting_url", SESSION_MEET);
+  expect(data).toEqual([
+    { meeting_url: SESSION_MEET, appointment_type: "in_person" },
+  ]);
+  const device = await newDevice(browser);
+  await login(device.page, client.email, PASSWORD);
+  await expect(device.page).toHaveURL(/\/app$/);
+  await device.page.goto("/app/percorso");
+  await device.page.waitForLoadState("networkidle");
+  await expect(
+    device.page.getByRole("link", { name: "Partecipa su Google Meet" }),
+  ).toHaveCount(0);
+  expect(await device.page.content()).not.toContain(SESSION_MEET);
+  await device.context.close();
+
+  // di nuovo online: il link torna e il passaggio 2 va rifatto
+  await kind.getByRole("button", { name: "Online" }).click();
+  await page
+    .getByRole("button", { name: /^Salva( e notifica il cliente)?$/ })
+    .click();
+  await expect(page.getByText("Sessione salvata")).toBeVisible();
+  await expect(page.getByText("2 di 3 passaggi")).toBeVisible();
+  await expect(page.getByRole("link", { name: SESSION_MEET })).toBeVisible();
 });
 
 test("il cliente non legge le sessioni di altri clienti né la nota e l'omaggio", async ({

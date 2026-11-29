@@ -1983,11 +1983,15 @@ export const copy = {
       steps: {
         header: (name: string, date: string, duration: string) =>
           `${name} · ${date} · ${duration}`,
-        progress: (done: number) => `${done} di 3 passaggi`,
+        progress: (done: number, total: number) =>
+          `${done} di ${total} passaggi`,
         ready: "Pronto: il cliente vede il link",
+        readyInPerson: "Pronto: appuntamento in calendario",
         chip: { todo: "Da fare", done: "Fatto", waiting: "In attesa" },
         details: {
           title: "Dettagli della sessione",
+          appointmentLabel: "Tipo di appuntamento",
+          appointment: { online: "Online", in_person: "In ambulatorio" },
           unsaved: "Da salvare",
           saved: "Salvato",
           notified: "Salvato, cliente notificato",
@@ -1999,8 +2003,11 @@ export const copy = {
           saveNoPush: "Salva",
         },
         calendar: {
-          title: "Crea la videochiamata",
+          title: "Crea l’appuntamento in calendario",
           hint: "Si apre Google Calendar con l’evento già compilato e il cliente invitato. Salvalo: Google crea il link Meet.",
+          // senza l'indirizzo dell'ambulatorio: il dato non esiste ancora
+          hintInPerson:
+            "Si apre Google Calendar con l’evento già compilato e il cliente invitato. Salvalo.",
           needSave: "Salva prima i dettagli della sessione.",
           needTime: "Inserisci l’ora nel passaggio 1 per creare l’evento.",
           opened:
@@ -2018,7 +2025,7 @@ export const copy = {
           edit: "Modifica",
         },
         closed: (status: string) =>
-          `Nessuna videochiamata da preparare: il check è segnato come ${status}.`,
+          `Nessun appuntamento da preparare: il check è segnato come ${status}.`,
       },
       meeting: {
         title: "Videochiamata",

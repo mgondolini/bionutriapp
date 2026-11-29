@@ -8,6 +8,7 @@ import {
   JOURNEY_DURATIONS,
   JOURNEY_GIFT_OPTIONS,
   JOURNEY_NOTE_MAX,
+  JOURNEY_APPOINTMENT_TYPES,
   JOURNEY_SESSION_STATUSES,
   MEET_URL_PATTERN,
   type JourneyDuration,
@@ -64,6 +65,7 @@ export const sessionFormSchema = z.object({
   date: journeyDateSchema,
   time: sessionTimeSchema,
   status: z.enum(JOURNEY_SESSION_STATUSES),
+  appointmentType: z.enum(JOURNEY_APPOINTMENT_TYPES),
   note: z
     .string()
     .trim()
