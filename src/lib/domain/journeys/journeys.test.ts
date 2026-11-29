@@ -1,3 +1,4 @@
+import { copy } from "@/lib/copy/it";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -573,5 +574,20 @@ describe("link del calendario", () => {
       date: "2027-01-01",
       time: "00:15",
     });
+  });
+});
+
+describe("titolo dell'evento dello staff", () => {
+  const title = copy.journeys.ics.staffTitle;
+  it("📸 per i check (omaggio compreso), 🤸 per l'onboarding, nome completo", () => {
+    expect(title("Check 1", "Gino Parigino", "check")).toBe(
+      "📸 Check 1 - Gino Parigino",
+    );
+    expect(title("Check omaggio", "Gino Parigino", "gift")).toBe(
+      "📸 Check omaggio - Gino Parigino",
+    );
+    expect(title("Onboarding", "Gino Parigino", "onboarding")).toBe(
+      "🤸 Onboarding - Gino Parigino",
+    );
   });
 });

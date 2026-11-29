@@ -2153,8 +2153,15 @@ export const copy = {
       title: (name: string, studio: string) => `${name} · ${studio}`,
       description:
         "Sessione del tuo percorso. La data la gestisce il tuo nutrizionista.",
-      /** "Check 8 · G. Bianchi" (evento dello staff). */
-      staffTitle: (name: string, client: string) => `${name} · ${client}`,
+      /**
+       * Evento dello staff: "📸 Check 8 - Giulia Bianchi", "🤸 Onboarding -
+       * Giulia Bianchi" (📸 per tutti i check, omaggio compreso).
+       */
+      staffTitle: (
+        name: string,
+        client: string,
+        type: "onboarding" | "check" | "gift",
+      ) => `${type === "onboarding" ? "🤸" : "📸"} ${name} - ${client}`,
       staffDescription: (client: string) =>
         `Sessione del percorso di ${client}.`,
       meetLine: "Videochiamata su Google Meet:",

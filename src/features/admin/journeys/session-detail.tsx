@@ -43,22 +43,17 @@ import { MeetingField, MeetingLink } from "./session-meeting";
 
 const t = copy.journeys;
 
-/** Evento dello staff (A17): "Check 8 · G. Bianchi", invito all'email del cliente. */
+/** Evento dello staff (A17): "📸 Check 8 - Giulia Bianchi", invito all'email del cliente. */
 function staffEvent(
   session: StaffSessionView,
   client: StaffJourneys["client"],
   meetingUrl: string | null,
 ): CalendarEvent {
-  const initial = client.firstName.charAt(0);
-  const shortName = client.lastName
-    ? `${initial}. ${client.lastName}`
-    : client.firstName;
+  const fullName = `${client.firstName} ${client.lastName}`.trim();
   return {
     uid: `${session.id}@nutrify`,
-    title: t.ics.staffTitle(sessionLabel(session.name), shortName),
-    description: t.ics.staffDescription(
-      `${client.firstName} ${client.lastName}`.trim(),
-    ),
+    title: t.ics.staffTitle(sessionLabel(session.name), fullName, session.type),
+    description: t.ics.staffDescription(fullName),
     date: session.date,
     time: session.time,
     durationMinutes: sessionMinutes(session.type),

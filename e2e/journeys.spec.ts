@@ -334,7 +334,7 @@ test("lo staff salva il link del check e lo vede cliccabile e copiabile", async 
   href = new URL((await google.getAttribute("href"))!);
   expect(href.searchParams.get("location")).toBe(SESSION_MEET);
   expect(href.searchParams.get("text")).toMatch(
-    /^Check omaggio · S\. Percorso/,
+    /^📸 Check omaggio - Sara Percorso/,
   );
   await page.keyboard.press("Escape");
 
