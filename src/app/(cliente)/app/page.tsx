@@ -94,7 +94,7 @@ export default async function ClientHomePage() {
       {pwa}
       {journey ? <JourneyHomeRow journey={journey} /> : null}
       {openPhotoSets[0] ? <PhotoHomeCard set={openPhotoSets[0]} /> : null}
-      <LatestFile file={files.latest} />
+      <LatestFile file={files.diet} />
       <OtherCurrentFiles files={files.others} />
       <HomeVideos home={videos} />
       {toRecord ? <ToRecord items={toRecord} /> : null}

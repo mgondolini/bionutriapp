@@ -1160,7 +1160,16 @@ export const copy = {
       description:
         "Qui troverai l'ultimo file pubblicato e le misure da registrare.",
       latestFile: "Ultimo file",
-      otherFiles: "Altri file in corso",
+      otherFiles: "Gli altri tuoi file",
+      /** Riquadro della dieta in corso (C5). */
+      diet: {
+        title: "Il tuo piano alimentare",
+        open: "Apri il piano",
+        downloadAria: "Scarica il piano alimentare",
+        upcoming: "In arrivo",
+        upcomingText:
+          "Arriverà al più presto. Ti avvisiamo con una notifica appena è pronto.",
+      },
       noFilesTitle: "Ancora nessun file",
       noFilesDescription:
         "Quando lo studio pubblicherà un file per te, lo troverai qui.",

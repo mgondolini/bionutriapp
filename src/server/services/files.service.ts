@@ -10,8 +10,8 @@ import {
   type FileUploadError,
 } from "@/lib/constants/domain";
 import {
+  currentFile,
   currentFileIds,
-  latestPublished,
   otherCurrentFiles,
   splitCurrentAndArchive,
 } from "@/lib/files/current-file";
@@ -112,19 +112,33 @@ export async function getClientCategoryFiles(
 }
 
 export type ClientHomeFiles = {
-  /** Ultimo file pubblicato, di qualsiasi categoria (in evidenza). */
-  latest: FileItem | null;
-  /** File in corso delle categorie, escluso quello in evidenza. */
+  /** Dieta in corso (in evidenza), anche se è arrivato dopo un altro file; null se non c'è. */
+  diet: FileItem | null;
+  /** File in corso delle altre categorie (allenamento, report): mai la dieta. */
   others: FileItem[];
 };
 
-/** Home del cliente (C-02, C5): ultimo file pubblicato e altri file in corso, con una sola lettura. */
+/**
+ * Home del cliente (C-02, C5), con una sola lettura: in evidenza sempre la
+ * dieta in corso (la più recente, `currentFile`), sotto gli altri file in
+ * corso. Senza dieta in corso il riquadro resta vuoto: gli altri file non
+ * salgono al suo posto.
+ */
 export async function getClientHomeFiles(
   clientId: string,
 ): Promise<ClientHomeFiles> {
   const files = await getOwnFiles(clientId);
-  const latest = latestPublished(files);
-  return { latest, others: otherCurrentFiles(files, dayInRome(), latest) };
+  const today = dayInRome();
+  const diet = currentFile(
+    files.filter((file) => file.category === "diet"),
+    today,
+  );
+  return {
+    diet,
+    others: otherCurrentFiles(files, today, diet).filter(
+      (file) => file.category !== "diet",
+    ),
+  };
 }
 
 // ---------------------------------------------------------------------

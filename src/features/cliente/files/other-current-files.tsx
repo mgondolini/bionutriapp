@@ -15,21 +15,25 @@ const ICONS: Record<FileCategory, LucideIcon> = {
   report: ChartColumn,
 };
 
-/** Colore della card per categoria, come le voci del menu (C5, C6). */
+/**
+ * Colore pieno del tipo di file (tipo-dieta, tipo-allenamento, tipo-report):
+ * il testo Profondo, date comprese, ha più di 4,5:1 su tutti e tre.
+ */
 const cardVariants = cva("flex min-h-44 flex-col gap-1 rounded-[20px] p-3.5", {
   variants: {
     category: {
-      diet: "bg-primary-tint text-foreground",
-      workout: "bg-file-workout text-foreground",
-      report: "bg-file-report text-foreground",
+      diet: "bg-mint text-foreground",
+      workout: "bg-chip-workout text-foreground",
+      report: "bg-chip-report text-foreground",
     } satisfies Record<FileCategory, string>,
   },
 });
 
 /**
- * "Altri file in corso" della home (C-02, C5): il file in corso delle altre
- * categorie, con "Nuovo" finché il cliente non lo apre. Non compare se non ce
- * ne sono.
+ * "Gli altri tuoi file" della home (C-02, C5): il file in corso delle
+ * categorie diverse dalla dieta, in due colonne che vanno a capo, con
+ * "Nuovo" (pesca) finché il cliente non lo apre. Non compare se non ce ne
+ * sono.
  */
 export function OtherCurrentFiles({ files }: { files: FileItem[] }) {
   if (files.length === 0) return null;
@@ -51,7 +55,7 @@ export function OtherCurrentFiles({ files }: { files: FileItem[] }) {
                   <Icon aria-hidden="true" className="size-5" />
                 </span>
                 {file.firstReadAt ? null : (
-                  <span className="rounded-full bg-card px-2.5 py-1 text-xs leading-none font-semibold">
+                  <span className="rounded-full bg-warm px-2.5 py-1 text-xs leading-none font-semibold text-foreground">
                     {copy.files.newBadge}
                   </span>
                 )}
@@ -62,7 +66,7 @@ export function OtherCurrentFiles({ files }: { files: FileItem[] }) {
               <h3 className="text-[15px] leading-tight font-bold break-words text-foreground">
                 {file.title}
               </h3>
-              <span className="text-[12.5px]">
+              <span className="text-[12.5px] text-foreground">
                 {formatLongDate(file.validFrom ?? file.uploadedAt)}
               </span>
               <OpenFileButton
