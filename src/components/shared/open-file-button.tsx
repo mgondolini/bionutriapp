@@ -32,7 +32,7 @@ type OpenFileButtonProps = {
 
 /**
  * Apre o scarica un PDF.
- * - "view": va al visualizzatore dell'app (react-pdf, `fileViewerPath`),
+ * - "view": va al visualizzatore dell'app (PDF.js, `fileViewerPath`),
  *   che chiede l'URL firmato e registra la prima lettura: così i link
  *   interni del PDF funzionano su iPhone, Android e desktop.
  * - "download": URL firmato di 60 secondi chiesto alla Server Action
