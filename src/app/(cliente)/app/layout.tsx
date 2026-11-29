@@ -4,6 +4,7 @@ import { BfcacheGuard } from "@/components/shared/bfcache-guard";
 import { MAIN_CONTENT_ID, SkipLink } from "@/components/shared/skip-link";
 import { PageLoading } from "@/components/shared/page-states";
 import { PwaProvider } from "@/features/cliente/pwa/pwa-provider";
+import { PullToRefresh } from "@/features/cliente/pwa/pull-to-refresh";
 import {
   ClientShellProvider,
   type ClientMenuItem,
@@ -79,6 +80,10 @@ export default function ClientLayout({ children }: LayoutProps<"/app">) {
       <SkipLink />
       <BfcacheGuard />
       <PwaProvider>
+        {/* legge il percorso: fuori dal prerender */}
+        <Suspense fallback={null}>
+          <PullToRefresh />
+        </Suspense>
         <Suspense fallback={<PageLoading />}>
           <ClientShell>{children}</ClientShell>
         </Suspense>

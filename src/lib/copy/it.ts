@@ -1821,6 +1821,11 @@ export const copy = {
       ],
     },
   },
+  // Trascina giù per aggiornare nell'app installata (iOS non lo offre)
+  pullToRefresh: {
+    refreshing: "Aggiornamento…",
+    done: "Pagina aggiornata",
+  },
   install: {
     title: "Installa l'app sul telefono",
     description:
