@@ -1537,7 +1537,7 @@ export const copy = {
     opening: "Apertura…",
     // Il nome accessibile comincia con il testo visibile (WCAG 2.5.3)
     actionAria: (label: string, title: string) => `${label} ${title}`,
-    /** Visualizzatore dei PDF nell'app (react-pdf). */
+    /** Visualizzatore dei PDF nell'app (PDF.js). */
     viewer: {
       title: "Documento",
       back: "Indietro",
@@ -1548,6 +1548,11 @@ export const copy = {
       pages: (count: number) => (count === 1 ? "1 pagina" : `${count} pagine`),
       pageLabel: (page: number, total: number) => `Pagina ${page} di ${total}`,
       newTab: "(si apre in una nuova scheda)",
+      zoom: "Zoom del documento",
+      zoomIn: "Ingrandisci",
+      zoomOut: "Riduci",
+      zoomPercent: (percent: number) => `${percent}%`,
+      zoomReset: ", torna alla larghezza dello schermo",
     },
     notFound: "File non trovato.",
     notAvailable:

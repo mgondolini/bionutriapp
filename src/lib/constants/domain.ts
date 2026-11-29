@@ -307,7 +307,7 @@ export type FileUploadError = (typeof FILE_UPLOAD_ERRORS)[number];
 
 /** Pagina del cliente per ogni categoria di file (C-04). */
 /**
- * Visualizzatore dei PDF nell'app (react-pdf): una pagina per area, così i
+ * Visualizzatore dei PDF nell'app (PDF.js): una pagina per area, così i
  * link interni del PDF funzionano su ogni telefono (il visualizzatore del
  * browser li ignora su iPhone e Android scarica il file).
  */
@@ -316,8 +316,14 @@ export function fileViewerPath(area: "admin" | "client", fileId: string) {
 }
 /** Worker, cmaps e font di PDF.js (copiati da scripts/copy-pdfjs-assets.mjs). */
 export const PDFJS_ASSETS_PATH = "/pdfjs";
-/** Lato massimo di risoluzione delle pagine: oltre, troppa memoria sui telefoni. */
-export const PDF_MAX_PIXEL_RATIO = 2;
+/**
+ * Pixel massimi del disegno di una pagina (circa 5 MP, 20 MB di memoria, il
+ * valore che PDF.js usa su iOS e Android): oltre, la pagina ingrandita resta
+ * intera a bassa risoluzione e PDF.js ridisegna nitida solo la parte in vista.
+ */
+export const PDF_MAX_CANVAS_PIXELS = 5 * 1024 * 1024;
+/** Zoom massimo del visualizzatore, rispetto alla pagina a tutta larghezza. */
+export const PDF_MAX_ZOOM = 4;
 
 export const CLIENT_FILE_ROUTES: Record<FileCategory, string> = {
   diet: ROUTES.client.diets,

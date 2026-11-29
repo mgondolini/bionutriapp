@@ -18,7 +18,7 @@ async function Viewer({ params }: PageProps<"/admin/file/[fileId]">) {
 }
 
 /**
- * Visualizzatore di un PDF di un cliente per lo staff (react-pdf). Il file e
+ * Visualizzatore di un PDF di un cliente per lo staff (PDF.js). Il file e
  * lo studio li controlla la Server Action openFile.
  */
 export default function AdminFileViewerPage(

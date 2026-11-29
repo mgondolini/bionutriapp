@@ -37,7 +37,7 @@ export function samplePdf(title: string, minBytes = 0): Buffer {
 
 /**
  * PDF di prova di due pagine con un link interno (pagina 1 → pagina 2) e un
- * link esterno, per il visualizzatore dell'app (react-pdf).
+ * link esterno, per il visualizzatore dell'app (PDF.js).
  */
 export function linkedSamplePdf(title: string, externalUrl: string): Buffer {
   const text = title.replace(/[^\x20-\x7e]/g, "?").replace(/[()\\]/g, "");

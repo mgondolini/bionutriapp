@@ -7,8 +7,9 @@ import { linkedSamplePdf } from "../scripts/sample-pdf";
 import { adminClient, login } from "./helpers";
 
 /*
- * Visualizzatore dei PDF nell'app (react-pdf): su un telefono il link
- * interno porta alla pagina 2 e il link esterno si apre in una nuova scheda.
+ * Visualizzatore dei PDF nell'app (PDF.js): su un telefono il link
+ * interno porta alla pagina 2, il link esterno si apre in una nuova scheda e
+ * lo zoom ridisegna la pagina più grande (testo nitido).
  * Il PDF si scarica direttamente da Supabase (URL firmato), mai dall'app.
  */
 
@@ -73,14 +74,14 @@ test("link interni ed esterni del PDF funzionano nel visualizzatore", async ({
   ).toBeVisible();
   await expect(page.getByText("2 pagine")).toBeVisible({ timeout: 30_000 });
 
-  const page2 = page.getByRole("group", { name: "Pagina 2 di 2" });
-  await expect(page2.locator("canvas")).toBeVisible();
+  const page2 = page.getByRole("region", { name: "Pagina 2 di 2" });
+  const firstPage = page.getByRole("region", { name: "Pagina 1 di 2" });
+  await expect(firstPage.locator("canvas")).toBeVisible();
   // a 390 px una pagina A4 è alta circa 500 px: la pagina 2 si vede già in
   // parte (ed è l'ultima, non arriva in cima): il link la porta tutta in vista
   await expect(page2).not.toBeInViewport({ ratio: 0.9 });
 
   // link interno: porta alla pagina 2
-  const firstPage = page.getByRole("group", { name: "Pagina 1 di 2" });
   await expect(firstPage.locator(".annotationLayer a")).toHaveCount(2);
   await firstPage.locator(".annotationLayer a:not([target])").click();
   await expect(page2).toBeInViewport({ ratio: 0.9 });
@@ -95,6 +96,30 @@ test("link interni ed esterni del PDF funzionano nel visualizzatore", async ({
     external.click(),
   ]);
   await expect(popup).toHaveURL(VIDEO);
+
+  // zoom: la pagina si ridisegna più grande, poi torna a tutta larghezza
+  const zoom = page.getByRole("group", { name: "Zoom del documento" });
+  const zoomOut = zoom.getByRole("button", { name: "Riduci" });
+  const reset = zoom.getByRole("button", { name: /^100%/ });
+  await expect(zoomOut).toBeDisabled();
+  await expect(reset).toBeDisabled();
+  const canvas = firstPage.locator("canvas").first();
+  const before = await canvas.evaluate((c: HTMLCanvasElement) => c.width);
+  await zoom.getByRole("button", { name: "Ingrandisci" }).click();
+  await zoom.getByRole("button", { name: "Ingrandisci" }).click();
+  await expect(zoom.getByRole("button", { name: /^156%/ })).toBeEnabled();
+  await expect
+    .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width))
+    .toBeGreaterThan(before * 1.4);
+  // ingrandita la pagina si sposta in orizzontale, la finestra no
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await zoom.getByRole("button", { name: /^156%/ }).click();
+  await expect(reset).toBeDisabled();
+  await expect(zoomOut).toBeDisabled();
 
   // il PDF arriva direttamente da Supabase con un URL firmato, mai dall'app
   const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin;
