@@ -1979,6 +1979,47 @@ export const copy = {
       calendar: "Aggiungi al calendario",
       calendarSummary: (when: string, duration: string, name: string | null) =>
         `${when} · ${duration}${name ? ` · invito a ${name}` : ""}`,
+      /** Pannello del check in tre passaggi (dettagli, Google Calendar, link Meet). */
+      steps: {
+        header: (name: string, date: string, duration: string) =>
+          `${name} · ${date} · ${duration}`,
+        progress: (done: number) => `${done} di 3 passaggi`,
+        ready: "Pronto: il cliente vede il link",
+        chip: { todo: "Da fare", done: "Fatto", waiting: "In attesa" },
+        details: {
+          title: "Dettagli della sessione",
+          unsaved: "Da salvare",
+          saved: "Salvato",
+          notified: "Salvato, cliente notificato",
+          notify:
+            "Il cliente riceve una notifica con data e ora, e i promemoria il giorno prima e la mattina stessa.",
+          noPush:
+            "Il cliente non ha attivato le notifiche: avvisalo tu di data e ora.",
+          save: "Salva e notifica il cliente",
+          saveNoPush: "Salva",
+        },
+        calendar: {
+          title: "Crea la videochiamata",
+          hint: "Si apre Google Calendar con l’evento già compilato e il cliente invitato. Salvalo: Google crea il link Meet.",
+          needSave: "Salva prima i dettagli della sessione.",
+          needTime: "Inserisci l’ora nel passaggio 1 per creare l’evento.",
+          opened:
+            "Evento aperto in Google Calendar. Se l’hai chiuso senza salvarlo, riaprilo.",
+          open: "Apri in Google Calendar",
+          reopen: "Riapri in Google Calendar",
+        },
+        meet: {
+          title: "Collega il link Meet",
+          hint: "Nell’evento di Google Calendar copia il link accanto a “Partecipa con Google Meet” e incollalo qui.",
+          label: "Link Google Meet",
+          save: "Collega link",
+          prefixWarning: "Il link deve iniziare con https://meet.google.com/",
+          visible: "Il cliente lo vede nell’app",
+          edit: "Modifica",
+        },
+        closed: (status: string) =>
+          `Nessuna videochiamata da preparare: il check è segnato come ${status}.`,
+      },
       meeting: {
         title: "Videochiamata",
         none: "Nessun link Meet per questo check.",

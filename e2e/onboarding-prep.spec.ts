@@ -343,7 +343,9 @@ test("la sessione di onboarding completata porta il cliente In percorso, dalla s
     .getByRole("group", { name: "Stato" })
     .getByRole("button", { name: "Completata" })
     .click();
-  await page.getByRole("button", { name: "Salva modifiche" }).click();
+  await page
+    .getByRole("button", { name: /^Salva( e notifica il cliente)?$/ })
+    .click();
   await expect(page.getByText("Sessione salvata")).toBeVisible();
   await page.goto(`/admin/clienti/${clientId}/profilo`);
   const history = page.getByRole("region", { name: "Storico del percorso" });

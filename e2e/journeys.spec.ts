@@ -129,7 +129,9 @@ test("una data modificata resta ferma al ricalcolo, si notifica e si ripristina"
   await square(page, /^Check 8/).click();
   await page.getByLabel("Data della sessione").fill("2027-01-11");
   await page.getByLabel(/^Ora/).fill("10:30");
-  await page.getByRole("button", { name: "Salva modifiche" }).click();
+  await page
+    .getByRole("button", { name: /^Salva( e notifica il cliente)?$/ })
+    .click();
   await expect(page.getByText("Sessione salvata")).toBeVisible();
   await expect(square(page, /^Check 8 11 gen 2027.*Modificata/)).toBeVisible();
 
@@ -283,69 +285,106 @@ test("senza link il cliente vede solo Aggiungi al calendario, nella riga in home
   await device.context.close();
 });
 
-test("lo staff salva il link del check e lo vede cliccabile e copiabile", async ({
+test("lo staff segue i tre passaggi: dettagli, Google Calendar, link Meet", async ({
   page,
+  context,
 }) => {
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await context.route("https://calendar.google.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<p>Calendar</p>" }),
+  );
   await login(page, OWNER.email, OWNER.password);
   await expect(page).toHaveURL(/\/admin/);
   await openJourneyTab(page, client.clientId);
 
-  // la sessione mostrata è il prossimo check (l'omaggio)
+  // la sessione mostrata è il prossimo check (l'omaggio): senza ora il
+  // passaggio 2 è bloccato e il campo del link pure
+  const openCalendar = page.getByRole("button", {
+    name: "Apri in Google Calendar",
+  });
+  await expect(openCalendar).toBeDisabled();
   await expect(
-    page.getByText("Nessun link Meet per questo check."),
+    page.getByText("Inserisci l’ora nel passaggio 1 per creare l’evento."),
   ).toBeVisible();
+  const field = page.getByLabel("Link Google Meet");
+  await expect(field).toBeDisabled();
 
-  // senza link l'evento non ha un Meet dell'app: lo crea Google Calendar
-  await page.getByRole("button", { name: "Aggiungi al calendario" }).click();
-  let google = page.getByRole("menuitem", { name: /^Google Calendar/ });
-  let href = new URL((await google.getAttribute("href"))!);
+  // con un campo modificato va prima salvato
+  await page.getByLabel(/^Ora/).fill("11:00");
+  await expect(
+    page.getByText("Salva prima i dettagli della sessione."),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: /^Salva( e notifica il cliente)?$/ })
+    .click();
+  await expect(page.getByText("Sessione salvata")).toBeVisible();
+  await expect(page.getByText("1 di 3 passaggi")).toBeVisible();
+
+  // passaggio 2: Google Calendar con il cliente invitato e senza un Meet dell'app
+  let [popup] = await Promise.all([
+    page.waitForEvent("popup"),
+    openCalendar.click(),
+  ]);
+  let href = new URL(popup.url());
   expect(href.searchParams.get("location")).toBeNull();
-  expect(href.searchParams.get("details")).not.toContain("meet.google.com");
   expect(href.searchParams.get("add")).toBe(client.email);
-  await page.keyboard.press("Escape");
+  expect(href.searchParams.get("text")).toMatch(
+    /^📸 Check omaggio - Sara Percorso/,
+  );
+  await popup.close();
+  await expect(page.getByText("2 di 3 passaggi")).toBeVisible();
 
-  const field = page.getByLabel("Link Google Meet di questo check");
+  // passaggio 3: prefisso controllato nel browser, formato dal server
+  const connect = page.getByRole("button", { name: "Collega link" });
+  await field.fill("meet.google.com/abc-defg-hij");
+  await expect(connect).toBeDisabled();
+  await expect(
+    page.getByText("Il link deve iniziare con https://meet.google.com/"),
+  ).toBeVisible();
   await field.fill(`${SESSION_MEET}?authuser=1`);
-  await page.getByRole("button", { name: "Salva link" }).click();
+  await connect.click();
   await expect(
     page.getByText(
       "Inserisci un link Google Meet come https://meet.google.com/abc-defg-hij, senza altro dopo.",
     ),
   ).toBeVisible();
-
   await field.fill(SESSION_MEET);
-  await page.getByRole("button", { name: "Salva link" }).click();
+  await connect.click();
   await expect(page.getByText("Link salvato")).toBeVisible();
+  await expect(page.getByText("Pronto: il cliente vede il link")).toBeVisible();
 
-  const link = page.getByRole("link", { name: "meet.google.com/abc-defg-hij" });
+  const link = page.getByRole("link", { name: SESSION_MEET });
   await expect(link).toHaveAttribute("href", SESSION_MEET);
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(page.getByText("Il cliente lo vede nell’app")).toBeVisible();
 
-  await page.getByRole("button", { name: "Copia link" }).click();
-  await expect(page.getByText("Link copiato")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    SESSION_MEET,
-  );
-
-  await page.getByRole("button", { name: "Aggiungi al calendario" }).click();
-  google = page.getByRole("menuitem", { name: /^Google Calendar/ });
-  href = new URL((await google.getAttribute("href"))!);
+  // riaperto, l'evento porta il link salvato
+  [popup] = await Promise.all([
+    page.waitForEvent("popup"),
+    page.getByRole("button", { name: "Riapri in Google Calendar" }).click(),
+  ]);
+  href = new URL(popup.url());
   expect(href.searchParams.get("location")).toBe(SESSION_MEET);
-  expect(href.searchParams.get("text")).toMatch(
-    /^📸 Check omaggio - Sara Percorso/,
-  );
-  await page.keyboard.press("Escape");
+  await popup.close();
 
-  // un altro check non eredita il link
+  // "Modifica" riporta al campo con il link
+  await page.getByRole("button", { name: "Modifica" }).click();
+  await expect(page.getByLabel("Link Google Meet")).toHaveValue(SESSION_MEET);
+
+  // un altro check non eredita il link; segnato completato non mostra i passaggi 2 e 3
   await square(page, /^Check 1 /).click();
+  await expect(page.getByLabel("Link Google Meet")).toHaveValue("");
+  await expect(page.getByLabel("Link Google Meet")).toBeDisabled();
+  await page
+    .getByRole("group", { name: "Stato" })
+    .getByRole("button", { name: "Completata" })
+    .click();
   await expect(
-    page.getByText("Nessun link Meet per questo check."),
+    page.getByText(
+      "Nessuna videochiamata da preparare: il check è segnato come Completata.",
+    ),
   ).toBeVisible();
-  await expect(page.getByLabel("Link Google Meet di questo check")).toHaveValue(
-    "",
-  );
+  await expect(page.getByLabel("Link Google Meet")).toHaveCount(0);
 });
 
 test("il cliente vede il link solo sul prossimo check", async ({ browser }) => {
@@ -489,7 +528,7 @@ test("con il cliente In pausa il percorso è in sola lettura", async ({
     await expect(sessions.getByRole("listitem").first()).toBeVisible();
     await expect(sessions.getByRole("button")).toHaveCount(0);
     await expect(
-      page.getByRole("button", { name: "Salva modifiche" }),
+      page.getByRole("button", { name: /^Salva( e notifica il cliente)?$/ }),
     ).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Estendi o riprendi" }),
