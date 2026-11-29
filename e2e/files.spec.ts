@@ -118,15 +118,14 @@ test("il titolare carica un PDF, la cliente lo apre, il titolare vede Letto ilâ€
   // la dieta in corso Ã¨ sempre il riquadro grande della home
   const latest = anna.page.getByRole("region", { name: "Dieta" });
   await expect(latest.getByRole("heading", { name: TITLE })).toBeVisible();
-  await expect(latest.getByText("In corso", { exact: true })).toBeVisible();
   await expect(latest.getByText("Nuovo", { exact: true })).toBeVisible();
   await expect(latest.getByText(NOTE)).toBeVisible();
   await expect(
-    latest.getByRole("button", { name: "Scarica il piano alimentare" }),
+    latest.getByRole("button", { name: `Scarica ${TITLE}` }),
   ).toBeVisible();
 
-  // "Apri il piano": visualizzatore dell'app, URL firmato di 60 secondi
-  await latest.getByRole("button", { name: `Apri il piano ${TITLE}` }).click();
+  // "Apri PDF": visualizzatore dell'app, URL firmato di 60 secondi
+  await latest.getByRole("button", { name: `Apri PDF ${TITLE}` }).click();
   await expect(anna.page).toHaveURL(/\/app\/file\/[0-9a-f-]{36}$/);
   await expect(
     anna.page.getByRole("heading", { level: 1, name: TITLE }),

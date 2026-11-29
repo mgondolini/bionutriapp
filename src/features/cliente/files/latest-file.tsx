@@ -1,11 +1,11 @@
 import { Utensils } from "lucide-react";
 
-import { OpenFileButton } from "@/components/shared/open-file-button";
+import { FileCard } from "@/components/shared/file-card";
 import { copy } from "@/lib/copy/it";
 import { formatLongDate } from "@/lib/format";
 import type { FileItem } from "@/server/services/files.service";
 
-import { DietDownloadButton } from "./diet-download-button";
+import { FileButtons } from "./file-buttons";
 
 const t = copy.client.home;
 
@@ -24,9 +24,10 @@ function DietTitle({ title }: { title: string }) {
 }
 
 /**
- * Dieta in corso nella home (C-02, C5): sempre la dieta, sulla menta, con
- * "Nuovo" (pesca) finché il cliente non la apre. Senza dieta in corso il
- * riquadro resta, vuoto e tratteggiato, senza pulsanti.
+ * Dieta in corso nella home (C-02, C5): sempre la dieta, nella card in
+ * evidenza sulla menta con "Apri PDF" e "Scarica", "Nuovo" finché il cliente
+ * non la apre. Senza dieta in corso il riquadro resta, vuoto e tratteggiato,
+ * senza pulsanti.
  */
 export function LatestFile({ file }: { file: FileItem | null }) {
   return (
@@ -35,45 +36,16 @@ export function LatestFile({ file }: { file: FileItem | null }) {
         {copy.domain.fileCategory.diet}
       </h2>
       {file ? (
-        <article className="flex flex-col gap-3 rounded-[20px] bg-mint p-5 text-mint-foreground">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
-            <span className="flex flex-wrap items-center gap-2 font-bold">
-              <span className="rounded-full bg-mint-foreground px-2.5 py-1 leading-none text-mint">
-                {copy.files.currentBadge}
-              </span>
-              {copy.domain.fileCategory.diet}
-            </span>
-            <span className="flex items-center gap-2">
-              {formatLongDate(file.validFrom ?? file.uploadedAt)}
-              {file.firstReadAt ? null : (
-                <span className="rounded-full bg-warm px-2.5 py-1 text-xs leading-none font-semibold text-foreground">
-                  {copy.files.newBadge}
-                </span>
-              )}
-            </span>
-          </div>
-          <DietTitle title={file.title} />
-          {file.note ? (
-            <blockquote
-              aria-label={copy.files.noteLabel}
-              className="rounded-xl bg-white/60 px-3.5 py-3 text-sm leading-normal whitespace-pre-line"
-            >
-              {file.note}
-            </blockquote>
-          ) : null}
-          <div className="flex gap-2.5">
-            <OpenFileButton
-              fileId={file.id}
-              title={file.title}
-              mode="view"
-              label={t.diet.open}
-              variant="default"
-              icon="eye"
-              className="h-12 flex-1 rounded-xl"
-            />
-            <DietDownloadButton fileId={file.id} />
-          </div>
-        </article>
+        <FileCard
+          variant="featured"
+          title={file.title}
+          badge={file.firstReadAt ? "current" : "new"}
+          eyebrow={copy.domain.fileCategory.diet}
+          meta={formatLongDate(file.uploadedAt)}
+          note={file.note}
+        >
+          <FileButtons id={file.id} title={file.title} />
+        </FileCard>
       ) : (
         <article className="flex flex-col gap-3 rounded-[20px] border-2 border-dashed border-input bg-wash p-5 text-foreground">
           <span className="flex flex-wrap items-center gap-2 text-[12.5px] font-bold">

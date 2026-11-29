@@ -1164,8 +1164,6 @@ export const copy = {
       /** Riquadro della dieta in corso (C5). */
       diet: {
         title: "Il tuo piano alimentare",
-        open: "Apri il piano",
-        downloadAria: "Scarica il piano alimentare",
         upcoming: "In arrivo",
         upcomingText:
           "Arriverà al più presto. Ti avvisiamo con una notifica appena è pronto.",
