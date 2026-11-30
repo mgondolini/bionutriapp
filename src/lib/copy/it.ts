@@ -584,7 +584,7 @@ export const copy = {
       actions: {
         newClient: "Nuovo cliente",
         importCsv: "Importa CSV",
-        invite: "Invia invito su WhatsApp",
+        invite: "Invia invito",
         reinvite: "Reinvia invito",
         detail: "Dettaglio",
         detailFor: (name: string) => `Dettaglio ${name}`,
@@ -980,8 +980,8 @@ export const copy = {
             `Messaggio che si apre in WhatsApp, verso ${phone}`,
           previewLinkPlaceholder: "[link personale]",
           previewNote: "Solo il tuo nome e il link",
-          send: "Invia invito su WhatsApp",
-          resend: "Reinvia invito su WhatsApp",
+          send: "Invia invito",
+          resend: "Reinvia invito",
           newLink: "Invia nuovo link su WhatsApp",
           sendHint:
             "Si apre WhatsApp con il messaggio pronto. L'app registra la data dell'invio.",
@@ -1613,7 +1613,7 @@ export const copy = {
     email: "Email",
     emailPlaceholder: "nome@email.it",
     emailHint: "Ti serve per accedere e per recuperare la password da solo.",
-    birthDate: "Data di nascita (facoltativa)",
+    birthDate: "Data di nascita",
     height: "Altezza (cm)",
     heightHint: "Serve al nutrizionista insieme al peso.",
     passwordTitle: "Scegli la password",
@@ -1650,6 +1650,7 @@ export const copy = {
       nameTooLong: "Massimo 80 caratteri.",
       emailRequired: "Inserisci la tua email.",
       emailInvalid: "Inserisci un indirizzo email valido.",
+      birthDateRequired: "Inserisci la data di nascita.",
       birthDateInvalid: "Data di nascita non valida.",
       privacyNoticeRequired:
         "Per attivare l'account conferma di aver letto l'informativa.",

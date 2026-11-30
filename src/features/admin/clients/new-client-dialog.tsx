@@ -69,7 +69,7 @@ type Created = { id: string; name: string };
 /**
  * Creazione di un cliente (A-04, schermata A2): dati completi e fase iniziale
  * (In percorso o Onboarding). Dopo la creazione il pannello mostra subito
- * "Invia invito su WhatsApp", così il cliente riceve il link per la password.
+ * "Invia invito", così il cliente riceve il link per la password.
  */
 export function NewClientDialog() {
   const [open, setOpen] = useState(false);

@@ -173,6 +173,7 @@ test("il cliente si attiva, manda misure e foto di partenza e vede il riepilogo"
   // attivazione dal link (C2)
   await page.goto(`/attiva/${token}`);
   await page.getByLabel("Altezza (cm)").fill("170");
+  await page.getByLabel("Data di nascita").fill("1990-05-14");
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page

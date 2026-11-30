@@ -45,7 +45,7 @@ L'area admin è desktop-first, con un menu laterale (Clienti, Video, Impostazion
 
 **Elenco clienti**
 
-- **A-01** Tabella clienti con nome e iniziali, cellulare, stato account, fase del percorso (con lo stato della preparazione per i clienti in Onboarding), ultimo file pubblicato, data dell'ultima misura e azioni: "Invia invito su WhatsApp" per i clienti non attivi e "Dettaglio" per tutti.
+- **A-01** Tabella clienti con nome e iniziali, cellulare, stato account, fase del percorso (con lo stato della preparazione per i clienti in Onboarding), ultimo file pubblicato, data dell'ultima misura e azioni: "Invia invito" per i clienti non attivi e "Dettaglio" per tutti.
 - **A-02** Filtri rapidi con il numero accanto (Tutti, In percorso, Onboarding, Invito scaduto), più i filtri per stato account e fase del percorso; elenco paginato a 20 clienti.
 - **A-03** Ricerca per nome, email o telefono.
 - **A-04** Creazione di un cliente con un unico modulo (nome e cognome obbligatori, cellulare, email e data di nascita facoltative) e la scelta della fase di partenza: In percorso (predefinita) oppure Onboarding. Dopo la creazione si può inviare subito l'invito su WhatsApp.
@@ -54,7 +54,7 @@ L'area admin è desktop-first, con un menu laterale (Clienti, Video, Impostazion
 **Scheda cliente – Profilo**
 
 - **A-06** Visualizzazione e modifica dei dati anagrafici (compresa l'altezza), stato account, fase del percorso, data di attivazione e stato delle notifiche.
-- **A-07** Pulsante "Invia invito su WhatsApp" o "Reinvia invito", con data dell'ultimo invio e scadenza; pulsante "Onboarding completato" per i clienti in Onboarding (segna anche come completata la sessione di onboarding del percorso); cambio manuale della fase (In pausa, Concluso, ripresa del percorso) con lo storico dei cambi.
+- **A-07** Pulsante "Invia invito" o "Reinvia invito", con data dell'ultimo invio e scadenza; pulsante "Onboarding completato" per i clienti in Onboarding (segna anche come completata la sessione di onboarding del percorso); cambio manuale della fase (In pausa, Concluso, ripresa del percorso) con lo storico dei cambi.
 
 **Scheda cliente – Percorso**: vedi la sezione "Percorso del cliente".
 
@@ -222,7 +222,7 @@ I clienti non si registrano da soli: lo studio crea il cliente e il professionis
 **Invio dell'invito tramite WhatsApp**
 
 1. Il professionista crea il cliente o lo importa da CSV.
-2. Preme "Invia invito su WhatsApp": l'app genera un link personale (monouso, valido 14 giorni, salvato solo come hash) e apre WhatsApp con un messaggio precompilato verso il numero del cliente, tramite il link click-to-chat `wa.me`. Non servono l'API di WhatsApp Business né costi.
+2. Preme "Invia invito": l'app genera un link personale (monouso, valido 14 giorni, salvato solo come hash) e apre WhatsApp con un messaggio precompilato verso il numero del cliente, tramite il link click-to-chat `wa.me`. Non servono l'API di WhatsApp Business né costi.
 3. Il professionista invia il messaggio dal proprio WhatsApp e l'app registra la data dell'invio.
 4. Il cliente apre il link e completa l'attivazione secondo uno dei due percorsi.
 
@@ -235,7 +235,7 @@ I clienti non si registrano da soli: lo studio crea il cliente e il professionis
 | Inserisce | Altezza, email, password, consensi ed eventuali correzioni | Dati anagrafici, altezza, email, password e consensi |
 | Fase dopo l'attivazione | In percorso | Onboarding |
 
-- **N-01** Il pulsante "Invia invito su WhatsApp" è l'azione principale della riga in tabella per i clienti non ancora attivi, così dopo l'import gli inviti si mandano in sequenza senza aprire ogni scheda. Nella scheda Profilo lo stesso pulsante gestisce reinvio e inviti scaduti, con data dell'ultimo invio e scadenza.
+- **N-01** Il pulsante "Invia invito" è l'azione principale della riga in tabella per i clienti non ancora attivi, così dopo l'import gli inviti si mandano in sequenza senza aprire ogni scheda. Nella scheda Profilo lo stesso pulsante gestisce reinvio e inviti scaduti, con data dell'ultimo invio e scadenza.
 - **N-02** Generare un nuovo invito invalida il precedente. Chi dimentica la password e non può recuperarla via email riceve dal professionista un nuovo link con lo stesso pulsante.
 - **N-03** Nessuna email di invito: le email partono solo ad account attivo (recupero password, cambio email).
 - **N-04** Notifiche push tramite Web Push (chiavi VAPID), senza servizi a pagamento; su iPhone funzionano solo con la PWA installata.

@@ -6,6 +6,10 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Non rilasciato]
 
+### Modificato
+
+- Attivazione dell'account: anche la data di nascita è obbligatoria, come nome, cognome, email e altezza. I clienti già attivi non devono fare nulla; lo staff può continuare a creare clienti senza data di nascita.
+
 ### Aggiunto
 
 - Notifiche push per tipo: nuovo piano alimentare, scheda di allenamento o report, con il link diretto alla sezione e un badge per tipo su Android; promemoria serale alle 20 (fuso dello studio) se mancano le abitudini del giorno, con un richiamo all'allenamento se non ce n'è uno. Solo clienti attivi e In percorso. Nel profilo del cliente gli interruttori "Nuovi file" e "Promemoria serale". Registro delle notifiche con deduplicazione (nessun doppio invio) e conservazione di 90 giorni; sottoscrizioni eliminate dopo 5 fallimenti consecutivi.

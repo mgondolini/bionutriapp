@@ -81,7 +81,7 @@ test("nuovo cliente in Onboarding: invito WhatsApp subito dal pannello", async (
   });
 
   const invite = await inviteLinkFrom(page, () =>
-    dialog.getByRole("button", { name: "Invia invito su WhatsApp" }).click(),
+    dialog.getByRole("button", { name: "Invia invito" }).click(),
   );
   expect(invite.phoneDigits).toBe(client.e164.slice(1));
   await expect

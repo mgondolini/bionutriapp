@@ -22,7 +22,7 @@ type ClientRowActionsProps = {
 };
 
 /**
- * Azioni della riga (A-01, N-01): "Invia invito su WhatsApp" come azione
+ * Azioni della riga (A-01, N-01): "Invia invito" come azione
  * principale per i clienti non ancora attivi, "Dettaglio" per tutti.
  */
 export function ClientRowActions({

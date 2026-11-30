@@ -49,7 +49,7 @@ test.afterAll(async () => {
 
 /**
  * Pannello "Nuovo cliente": dati e fase; dopo la creazione resta aperto con
- * "Invia invito su WhatsApp" (qui non usato: il test invia dalla tabella).
+ * "Invia invito" (qui non usato: il test invia dalla tabella).
  */
 async function createClient(
   page: Page,
@@ -72,7 +72,7 @@ async function createClient(
     dialog.getByText(`${client.firstName} ${client.lastName} è nell'elenco`),
   ).toBeVisible();
   await expect(
-    dialog.getByRole("button", { name: "Invia invito su WhatsApp" }),
+    dialog.getByRole("button", { name: "Invia invito" }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
@@ -102,7 +102,7 @@ test("cliente già nel database: invito, link scaduto, nuovo invito, attivazione
     page
       .getByRole("button", {
         name: new RegExp(
-          `^(Invia invito su WhatsApp|Reinvia invito) a ${name}$`,
+          `^(Invia invito|Reinvia invito) a ${name}$`,
         ),
       })
       .click(),
@@ -114,7 +114,7 @@ test("cliente già nel database: invito, link scaduto, nuovo invito, attivazione
   // la riga si aggiorna senza ricaricare: ora c'è "Reinvia invito"
   await expect(
     page.getByRole("button", {
-      name: new RegExp(`^(Invia invito su WhatsApp|Reinvia invito) a ${name}$`),
+      name: new RegExp(`^(Invia invito|Reinvia invito) a ${name}$`),
     }),
   ).toContainText("Reinvia invito");
 
@@ -131,7 +131,7 @@ test("cliente già nel database: invito, link scaduto, nuovo invito, attivazione
   await openProfile(page, imported.lastName, name);
   await expect(page.getByText(/Invito scaduto il/)).toBeVisible();
   const second = await inviteLinkFrom(page, () =>
-    page.getByRole("button", { name: "Reinvia invito su WhatsApp" }).click(),
+    page.getByRole("button", { name: "Reinvia invito" }).click(),
   );
 
   // C1: dati precompilati da verificare, poi password
@@ -157,6 +157,7 @@ test("cliente già nel database: invito, link scaduto, nuovo invito, attivazione
     .getByLabel("Email", { exact: true })
     .fill(`ilaria.${run}@example.test`);
   await device.page.getByLabel("Altezza (cm)").fill("168");
+  await device.page.getByLabel("Data di nascita").fill("1990-05-14");
   await device.page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await device.page
     .getByRole("checkbox", { name: "Ho letto l'informativa privacy" })
@@ -220,10 +221,10 @@ test("cliente nuovo: il secondo invito annulla il primo, attivazione in Onboardi
   await expect(page.getByText("Non ancora assegnata")).toBeVisible();
 
   const first = await inviteLinkFrom(page, () =>
-    page.getByRole("button", { name: "Invia invito su WhatsApp" }).click(),
+    page.getByRole("button", { name: "Invia invito" }).click(),
   );
   const second = await inviteLinkFrom(page, () =>
-    page.getByRole("button", { name: "Reinvia invito su WhatsApp" }).click(),
+    page.getByRole("button", { name: "Reinvia invito" }).click(),
   );
   expect(second.link).not.toBe(first.link);
 
@@ -254,6 +255,7 @@ test("cliente nuovo: il secondo invito annulla il primo, attivazione in Onboardi
     device.page.getByText("Inserisci l'altezza in centimetri, da 100 a 230."),
   ).toBeVisible();
   await device.page.getByLabel("Altezza (cm)").fill("180");
+  await device.page.getByLabel("Data di nascita").fill("1990-05-14");
   await device.page
     .getByLabel("Email", { exact: true })
     .fill(`nuovo.${fresh.e164.slice(1)}@example.test`);

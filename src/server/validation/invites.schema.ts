@@ -23,18 +23,17 @@ const requiredEmail = z
   .min(1, v.emailRequired)
   .pipe(z.email(v.emailInvalid));
 
-const optionalBirthDate = z
+/** Data di nascita obbligatoria ("YYYY-MM-DD" dal campo data), non futura. */
+const requiredBirthDate = z
   .string()
   .trim()
-  .refine(
-    (value) => !value || parseBirthDate(value) !== null,
-    v.birthDateInvalid,
-  )
-  .transform((value) => (value ? parseBirthDate(value) : null));
+  .min(1, v.birthDateRequired)
+  .refine((value) => parseBirthDate(value) !== null, v.birthDateInvalid)
+  .transform((value) => parseBirthDate(value)!);
 
 /**
  * Attivazione (C-08), schermate C1 e C2: stesso schema per i due percorsi.
- * Cognome, email e altezza sono obbligatori: il cliente nuovo li inserisce
+ * Cognome, email, data di nascita e altezza sono obbligatori: il cliente nuovo li inserisce
  * qui, quello già presente li verifica. Il cellulare non si modifica (identifica l'invito).
  */
 export const activationSchema = z.object({
@@ -46,7 +45,7 @@ export const activationSchema = z.object({
     .max(80, v.nameTooLong),
   lastName: z.string().trim().min(1, v.lastNameRequired).max(80, v.nameTooLong),
   email: requiredEmail,
-  birthDate: optionalBirthDate,
+  birthDate: requiredBirthDate,
   heightCm: requiredHeight,
   password: passwordSchema,
   // Due dichiarazioni distinte (NF-06): presa visione dell'informativa e
