@@ -4,23 +4,26 @@ Web app per biologi nutrizionisti. Il nutrizionista carica i file PDF (diete, pi
 
 L'app è **multi-tenant** e **white label**: oggi serve un solo studio, ma nome, logo e colori di ogni studio stanno nel database e non sono mai scritti nel codice. L'interfaccia è in italiano.
 
-Versione attuale: **1.2.0**. Le novità sono in [CHANGELOG.md](CHANGELOG.md).
+Versione attuale: **1.3.0**. Le novità sono in [CHANGELOG.md](CHANGELOG.md).
 
 ## Funzionalità
 
 **Area del nutrizionista** (`/admin`)
 
 - Elenco clienti con filtri, ricerca, creazione e import da CSV.
-- Scheda cliente: profilo, fasi del percorso, invito via WhatsApp, file e tracking.
-- Caricamento di PDF con avviso al cliente, obiettivi personali delle abitudini.
+- Scheda cliente: profilo, percorso (onboarding e check con data, tipo di appuntamento e link Meet), note cliniche, file, tracking e foto di avanzamento; invito via WhatsApp.
+- Caricamento di PDF con avviso al cliente, obiettivi personali delle abitudini, data del check delle misure.
+- Libreria di video YouTube dello studio, in cartelle, con note formattate.
 - Impostazioni dello studio e profilo del professionista.
 
 **Area del cliente** (`/app`, installabile come app)
 
 - Attivazione dal link d'invito, con consensi privacy.
-- File per categoria, con il file in corso e l'archivio.
+- Preparazione della chiamata di onboarding: misure e foto di partenza.
+- Home con la dieta in corso e gli altri file; visualizzatore PDF nell'app con zoom; archivio per categoria.
+- Percorso con le date dei check, calendario e link Meet; foto di avanzamento ai check.
 - Tracking: peso e circonferenze, check-in giornaliero delle abitudini, allenamenti, grafici.
-- Notifiche push, profilo, uscita da uno o da tutti i dispositivi.
+- Video dello studio, notifiche push e promemoria, profilo, uscita da uno o da tutti i dispositivi, "trascina giù per aggiornare" nell'app installata.
 
 ## Stack
 

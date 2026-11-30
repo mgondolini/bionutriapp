@@ -6,25 +6,53 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Non rilasciato]
 
+## [1.3.0] - 2026-11-30
+
+Percorso del cliente con check e Meet, preparazione della chiamata di onboarding, foto di avanzamento, note cliniche, libreria video, notifiche e promemoria, visualizzatore PDF nell'app e nuovo sistema colore.
+
 ### Aggiunto
 
-- Notifiche push per tipo: nuovo piano alimentare, scheda di allenamento o report, con il link diretto alla sezione e un badge per tipo su Android; promemoria serale alle 20 (fuso dello studio) se mancano le abitudini del giorno, con un richiamo all'allenamento se non ce n'è uno. Solo clienti attivi e In percorso. Nel profilo del cliente gli interruttori "Nuovi file" e "Promemoria serale". Registro delle notifiche con deduplicazione (nessun doppio invio) e conservazione di 90 giorni; sottoscrizioni eliminate dopo 5 fallimenti consecutivi.
-- Ritaglio del logo nelle Impostazioni studio: dopo la scelta dell'immagine (PNG, JPEG o WebP, almeno 512 px sul lato lungo) si apre un pannello con zoom, "Riempi" o "Adatta con margine" e anteprime di menu, icona Android e iPhone; viene salvato un PNG quadrato da 1024 px su fondo bianco, ricontrollato dal server.
-- Nella home del cliente "Da registrare" mostra sempre gli allenamenti in fondo (con la spunta se c'è una sessione oggi), senza contarli tra le misure da registrare.
-- Paginazione: elenco clienti del nutrizionista 20 per pagina e scheda File 10 per pagina (pagina nell'URL); storico delle misure, archivio dei file del cliente e storico delle fasi 10 per pagina, anteprima dell'import CSV 20 righe per pagina, con le frecce e senza ricaricare. Lo storico delle misure ora mostra tutte le registrazioni, non più solo le ultime 60.
+- **Percorso del cliente** (A17–A19, C19–C21): percorsi di 3 mesi, 6 mesi o 1 anno con onboarding, check e check omaggio; date calcolate e modificabili, stato Da fare / Completata / Saltata, nota per sessione, cancellazione insieme al cliente. Il cliente vede le date, aggiunge le sessioni al calendario (file .ics, Google, Apple) e riceve i promemoria del percorso.
+- **Pannello del check in tre passaggi** nella scheda Percorso: dettagli della sessione, "Crea l'appuntamento in calendario" e, solo per gli appuntamenti online, il link Google Meet; chip con l'avanzamento ed emoji negli eventi del calendario.
+- **Tipo di appuntamento** per ogni sessione: online (Meet, predefinito) o in ambulatorio. In ambulatorio il cliente non riceve il link Meet.
+- **Link Google Meet** del cliente (valido per tutti i check) o della singola sessione, visibile al cliente nella sessione e nell'evento del calendario.
+- **Preparazione della chiamata di onboarding** (C28–C32, A27, A5): in Onboarding il cliente invia le misure di partenza (tutte le misure mensili dello studio) e le foto di partenza; il nutrizionista vede lo stato nella scheda e un chip nell'elenco clienti, sposta la data della chiamata; promemoria alle 18 due giorni e un giorno prima se manca qualcosa. Segnare l'onboarding come completato porta il cliente In percorso.
+- **Foto di avanzamento** (A20–A23, C22–C27): fronte, lato e retro all'onboarding, ogni 3 check e all'ultimo; set aperto 3 giorni prima, salvataggio con conferma e foto non più modificabili dopo il salvataggio; metadati e posizione GPS tolti sul telefono prima del caricamento; promemoria giornaliero alle 8 finché il set non è salvato; scheda Foto del nutrizionista con caricamento e completamento.
+- **Note cliniche** (solo nutrizionista): anamnesi con traccia e note di visita, editor con titoli, elenchi, grassetto ed evidenziatore, salvataggio manuale con avviso prima di uscire, gestione dei conflitti fra due dispositivi, editor a tutto schermo su smartphone. Il cliente non le vede.
+- **Libreria video** (A13–A16, C14–C18): video YouTube dello studio in cartelle e sottocartelle con ordinamento per trascinamento, cartelle visibili anche in Onboarding, nota formattata con link, badge dei video nuovi nel menu del cliente e notifica "Nuovo video disponibile".
+- **Check delle misure**: data del prossimo check di peso e circonferenze scelta dal nutrizionista (o presa dal percorso), visibile al cliente; promemoria alle 6 tre e due giorni prima, il giorno prima e il giorno stesso. Il nutrizionista può inserire peso e circonferenze anche con una data futura (il giorno del check).
+- **Notifiche push per tipo**: nuovo piano alimentare, scheda di allenamento o report con il link alla sezione e un badge per tipo su Android; promemoria serale alle 20 se mancano le abitudini del giorno; preferenze nel profilo del cliente ("Nuovi file", "Promemoria serale", "Check delle misure"); registro con deduplicazione e conservazione di 90 giorni.
+- **Visualizzatore PDF nell'app** (PDF.js): link interni ed esterni funzionanti anche su iPhone e Android, zoom con due dita, con i pulsanti e con Ctrl/Cmd + rotellina, testo nitido a ogni ingrandimento.
+- **Trascina giù per aggiornare** nell'app installata (iOS non offre il gesto nelle app aperte dalla schermata Home).
+- Ritaglio del logo nelle Impostazioni studio con anteprime di menu e icone; PNG quadrato da 1024 px ricontrollato dal server.
+- Paginazione di elenco clienti, scheda File, storico delle misure, archivio dei file, storico delle fasi e anteprima dell'import CSV.
+- Schermata di avvio con il logo dello studio su iPhone e icona dell'app anche agli indirizzi fissi che iOS cerca da sé.
 
 ### Modificato
 
-- Area admin secondo `mockup-v2-admin`: menu laterale bianco con voce attiva su tinta e card utente con avatar; elenco clienti su fondo bianco con le pill di filtro (Tutti, In percorso, Onboarding, Invito scaduto) al posto dei due menu a tendina, tabella con intestazione su tinta e senza righe evidenziate, chip ridisegnate (categorie con un colore per tipo), "Nuovo cliente" e "Reinvia invito" in verde con il testo scuro, "Importa CSV" bianco con bordo, "Dettaglio" senza contorno.
-- Tracking del cliente riordinato per frequenza: card "Oggi" con check-in e allenamento affiancati, allenamenti subito sotto (quanti questa settimana, ultimo con "oggi", "ieri", "3 giorni fa", pulsante "Registra" sempre visibile), avviso compatto delle misure in ritardo, abitudini con la media della settimana nella riga, peso e circonferenze in fondo con un riepilogo ("5 su 7 registrate") e l'elenco completo a un tocco.
-- Colori allineati al mockup v2: errori dei form color mattone invece del rosso; alone menta su campi attivi e scelte selezionate; pillola dell'obiettivo del check-in neutra; icone scure sulle tile (banner notifiche, archivio Diete, file dello staff) e tile del profilo come le altre; nota dell'allenamento nella scheda Tracking e anteprima WhatsApp con i colori del mockup.
-- Home del cliente, "Da registrare": icone di misure e check-in su fondo pesca (richiede attenzione); gli allenamenti restano azzurri.
-- Obiettivi predefiniti delle abitudini: 10.000 passi, 8 ore di sonno e 2 L di acqua (prima 8.000 passi e 7 ore). Gli studi esistenti con i vecchi valori vengono aggiornati; gli obiettivi personali dei clienti non cambiano.
-- Abitudini giornaliere: icone su fondo lilla (righe del tracking, home, check-in e obiettivi nella scheda dello staff), così si distinguono dalle circonferenze; le spunte "fatto oggi" restano nel colore dello studio.
-- "Nuovo cliente": un solo form con i dati completi e la scelta della fase (In percorso o Onboarding); dopo la creazione il pannello propone subito "Invia invito su WhatsApp" per il link della password. Import CSV: la fase si sceglie per tutto il file (prima entravano sempre In percorso).
-- "Esci" non disattiva più le notifiche push del dispositivo: al nuovo accesso restano attive (prima andavano riattivate ogni volta). "Esci da tutti i dispositivi" continua a eliminarle tutte.
-- Impostazioni studio: solo nome e logo; il colore principale e l'anteprima non si modificano più dall'app.
-- Nuovo sistema colore (`docs/mockups/mockup-v2.html`): neutri salvia, menu laterale scuro nell'area del nutrizionista, menta derivata dal colore dello studio per file in evidenza, check-in e badge "In percorso"/"Nuovo", pesca solo per ciò che richiede attenzione, colori propri per le categorie Allenamento e Report, pulsanti secondari con il bordo nel colore dello studio. Colore predefinito `#1F7A5C`.
+- **Home del cliente**: il riquadro grande mostra sempre la dieta in corso ("In arrivo" se non c'è ancora); sotto, "Gli altri tuoi file" in una griglia a due colonne nei colori pieni di allenamento e report, con il chip "Nuovo" pesca finché il file non è aperto.
+- **Nuovo sistema colore** (`docs/mockups/mockup-v2.html`, `mockup-v2-admin.html`): sfondo Perla, testo Profondo, menta derivata dal colore dello studio per le superfici in evidenza, pesca solo per ciò che richiede attenzione, colori propri per Allenamento e Report, verde acqua per le abitudini; menu laterale dell'admin bianco con voce attiva su tinta; elenco clienti con le pill di filtro (Tutti, In percorso, Onboarding, Invito scaduto) e chip ridisegnate. Colore predefinito `#1F7A5C`; errori dei form color mattone invece del rosso.
+- Tracking del cliente riordinato per frequenza: card "Oggi" con check-in e allenamento, allenamenti della settimana, avviso delle misure in ritardo, abitudini con la media nella riga, peso e circonferenze in fondo con un riepilogo.
+- Obiettivi predefiniti delle abitudini: 10.000 passi, 8 ore di sonno e 3 L di acqua. Gli studi esistenti con i vecchi valori vengono aggiornati; gli obiettivi personali non cambiano.
+- "Nuovo cliente": un solo form con la scelta della fase (In percorso o Onboarding) e "Invia invito su WhatsApp" subito dopo la creazione; l'import CSV applica la fase scelta a tutto il file. Il messaggio dell'invito usa il nome del professionista.
+- "Esci" lascia attive le notifiche del dispositivo; "Esci da tutti i dispositivi" continua a eliminarle.
+- Impostazioni studio: solo nome e logo (il colore si imposta con `pnpm studio:create --color` o nel database).
+- File PDF senza il limite di 10 MB dell'app: vale quello del progetto Supabase (50 MB sul piano gratuito).
+- Guida all'installazione per iPhone aggiornata ai menu di Safari attuali ("Condividi", "Visualizza altro", "Aggiungi alla schermata Home"); nome completo dello studio sotto l'icona.
+- Il check omaggio "incluso" non si sceglie più per i nuovi percorsi.
+
+### Corretto
+
+- Su smartphone lo zoom con le dita nel PDF poteva bloccarsi dopo l'uso dei pulsanti.
+- Avvio su schermo nero dell'app installata su iPhone: le schermate di avvio ora sono nell'intestazione statica della pagina.
+
+### Sviluppo
+
+- Migrazioni `20261106000000_notifiche.sql`, `20261110000000_obiettivi_predefiniti.sql`, `20261111000000_video.sql`, `20261111100000_video_fasi.sql`, `20261112000000_check_misure.sql`, `20261112100000_acqua_3_litri.sql`, `20261113000000_percorsi.sql`, `20261113100000_percorsi_cancellazione.sql`, `20261114000000_file_senza_limite.sql`, `20261115000000_percorsi_meet.sql`, `20261116000000_note_cliniche.sql`, `20261117000000_foto.sql`, `20261118000000_foto_partenza.sql`, `20261119000000_foto_ultimo_check.sql`, `20261120000000_preparazione_chiamata.sql`, `20261121000000_nota_video_formattata.sql`, `20261122000000_check_misure_percorso.sql`, `20261125000000_misure_staff_data_futura.sql`, `20261125100000_percorso_3_mesi.sql`, `20261129000000_tipo_appuntamento.sql`; test pgTAP da `20_notifiche.sql` a `32_tipo_appuntamento.sql`.
+- Job di pg_cron per i promemoria (serale, misure, percorso, foto, preparazione): URL dell'app e `CRON_SECRET` vanno salvati nel **Vault** di ogni progetto (`docs/operativita.md`, sezione 8).
+- `pdfjs-dist` 6.3.289 al posto di react-pdf; asset in `public/pdfjs` copiati da `scripts/copy-pdfjs-assets.mjs`. Tiptap per gli editor di note cliniche e video.
+- Nuovi test e2e: percorsi, note cliniche, foto, preparazione, video, nota video, visualizzatore PDF, schermata di avvio iOS, notifiche, trascina giù per aggiornare.
+- Nuovi valori `DA CONFERMARE`: formati e peso delle foto, orari dei promemoria delle foto e della preparazione.
 
 ## [1.2.0] - 2026-11-03
 
@@ -157,7 +185,8 @@ Il codice della 1.0 è completo, ma prima di usarlo con clienti e dati sanitari 
 - checklist su iPhone e Android reali (`docs/checklist-dispositivi.md`);
 - valori `DA CONFERMARE` (limiti delle circonferenze, obiettivi predefiniti e limiti degli obiettivi personali).
 
-[Non rilasciato]: https://github.com/mgondolini/bionutriapp/compare/v1.2.0...HEAD
+[Non rilasciato]: https://github.com/mgondolini/bionutriapp/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/mgondolini/bionutriapp/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/mgondolini/bionutriapp/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/mgondolini/bionutriapp/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/mgondolini/bionutriapp/releases/tag/v1.0.0

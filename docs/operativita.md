@@ -406,10 +406,11 @@ rm -rf "backup-$DATA"     # restano solo gli archivi cifrati
 
 5. Torna all'ultimo commit (`git checkout main`) e applica le migrazioni successive al backup: `pnpm supabase db push`.
 6. File: `pnpm storage:backup --env <env del nuovo progetto> --restore ./storage`.
-7. Aggiorna su Netlify URL, publishable key e secret key del nuovo progetto e rifai il deploy. Aggiorna anche il secret `APP_URL` su GitHub, se è cambiato il dominio.
-8. Controlla: login del titolare e di un cliente, apertura di un PDF, numero di clienti uguale a quello atteso.
+7. Salva di nuovo nel Vault `notifications_app_url` e `notifications_cron_secret` (sezione 8): il Vault non è nel dump e senza i promemoria non partono.
+8. Aggiorna su Netlify URL, publishable key e secret key del nuovo progetto e rifai il deploy. Aggiorna anche il secret `APP_URL` su GitHub, se è cambiato il dominio.
+9. Controlla: login del titolare e di un cliente, apertura di un PDF, numero di clienti uguale a quello atteso.
 
-Si perdono i dati inseriti tra l'ultimo backup e il guasto. Con il backup settimanale sono **fino a 7 giorni**. Le sessioni restano valide; le sottoscrizioni push funzionano se le chiavi VAPID non sono cambiate.
+Si perdono i dati inseriti tra l'ultimo backup e il guasto. Con il backup settimanale sono **fino a 7 giorni**. Utenti e password restano quelli di prima, ma **tutti devono rifare il login una volta**: il nome del cookie di accesso contiene il ref del progetto e le chiavi che firmano i token sono nuove. Le sottoscrizioni push funzionano se le chiavi VAPID non sono cambiate.
 
 ### Prova di ripristino (ogni 3 mesi)
 
