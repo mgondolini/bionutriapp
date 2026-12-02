@@ -177,10 +177,7 @@ test("il cliente si attiva, manda misure e foto di partenza e vede il riepilogo"
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page
-    .getByRole("checkbox", { name: "Ho letto l'informativa privacy" })
-    .check();
-  await page
-    .getByRole("checkbox", { name: /Acconsento al trattamento/ })
+    .getByRole("checkbox", { name: /acconsento al trattamento/ })
     .check();
   await page.getByRole("button", { name: "Attiva il mio account" }).click();
   await expect(page).toHaveURL(/\/app$/);

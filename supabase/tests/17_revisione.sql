@@ -2,11 +2,11 @@
 -- metadati di Auth, funzioni della manutenzione, funzioni esposte ad anon,
 -- isolamento fra studi delle viste.
 begin;
-select plan(25);
+select plan(26);
 select tests.create_fixtures();
 
 -- ---------------------------------------------------------------------
--- Funzioni eseguibili da anon: solo il branding pubblico (lo schema
+-- Funzioni eseguibili da anon: solo branding e titolare pubblici (lo schema
 -- private non è esposto e anon non vi ha accesso)
 -- ---------------------------------------------------------------------
 select ok(
@@ -18,8 +18,8 @@ select is_empty(
        from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public'
         and has_function_privilege('anon', p.oid, 'execute')
-        and p.proname <> 'get_studio_branding' $$,
-  'anon esegue solo get_studio_branding'
+        and p.proname not in ('get_studio_branding', 'get_studio_privacy') $$,
+  'anon esegue solo get_studio_branding e get_studio_privacy'
 );
 
 -- ---------------------------------------------------------------------
@@ -177,6 +177,18 @@ select is(
   (select count(*)::int from public.client_stage_events), 0,
   'il cliente non legge lo storico delle fasi'
 );
+
+-- Titolare dell'informativa: leggibile senza login, solo i campi pubblici
+select tests.clear_authentication();
+update public.studios set privacy_holder = 'dott. Uno', vat_number = '01234567890'
+ where id = tests.id('studio1');
+select tests.authenticate_as_anon();
+select results_eq(
+  $$ select holder, vat_number from public.get_studio_privacy('test-uno') $$,
+  $$ values ('dott. Uno'::text, '01234567890'::text) $$,
+  'anon legge il titolare dell''informativa con get_studio_privacy'
+);
+select tests.clear_authentication();
 
 select * from finish();
 rollback;

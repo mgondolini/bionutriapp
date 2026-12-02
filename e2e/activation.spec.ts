@@ -101,9 +101,7 @@ test("cliente già nel database: invito, link scaduto, nuovo invito, attivazione
   const first = await inviteLinkFrom(page, () =>
     page
       .getByRole("button", {
-        name: new RegExp(
-          `^(Invia invito|Reinvia invito) a ${name}$`,
-        ),
+        name: new RegExp(`^(Invia invito|Reinvia invito) a ${name}$`),
       })
       .click(),
   );
@@ -160,10 +158,7 @@ test("cliente già nel database: invito, link scaduto, nuovo invito, attivazione
   await device.page.getByLabel("Data di nascita").fill("1990-05-14");
   await device.page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await device.page
-    .getByRole("checkbox", { name: "Ho letto l'informativa privacy" })
-    .check();
-  await device.page
-    .getByRole("checkbox", { name: /Acconsento al trattamento/ })
+    .getByRole("checkbox", { name: /acconsento al trattamento/ })
     .check();
   await device.page
     .getByRole("button", { name: "Attiva il mio account" })
@@ -267,37 +262,28 @@ test("cliente nuovo: il secondo invito annulla il primo, attivazione in Onboardi
   ).toBeVisible();
   await expect(
     device.page.getByText(
-      "Per attivare l'account conferma di aver letto l'informativa.",
-    ),
-  ).toBeVisible();
-  await expect(
-    device.page.getByText(
-      "Per attivare l'account serve il consenso al trattamento dei dati sulla salute.",
+      "Per attivare l'account serve il consenso al trattamento dei dati.",
     ),
   ).toBeVisible();
   await device.page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  // Informativa in un pannello: si chiude con la X o accettando
+  // Informativa in un pannello: si chiude con la X o con "Chiudi", senza
+  // spuntare il consenso (si dà solo con la casella)
   await device.page
     .getByRole("button", { name: "Leggi l'informativa" })
     .click();
   const notice = device.page.getByRole("dialog", {
     name: "Informativa privacy",
   });
-  await notice.getByRole("button", { name: "Chiudi" }).click();
-  await expect(notice).toBeHidden();
-  await device.page
-    .getByRole("button", { name: "Leggi l'informativa" })
-    .click();
-  await notice.getByRole("button", { name: "Ho letto l'informativa" }).click();
-  await expect(notice).toBeHidden();
   await expect(
-    device.page.getByRole("checkbox", {
-      name: "Ho letto l'informativa privacy",
-    }),
-  ).toBeChecked();
-  await device.page
-    .getByRole("checkbox", { name: /Acconsento al trattamento/ })
-    .check();
+    notice.getByRole("heading", { name: "1. Titolare del trattamento" }),
+  ).toBeVisible();
+  await notice.getByRole("button", { name: "Chiudi" }).first().click();
+  await expect(notice).toBeHidden();
+  const consent = device.page.getByRole("checkbox", {
+    name: /acconsento al trattamento/,
+  });
+  await expect(consent).not.toBeChecked();
+  await consent.check();
   await device.page
     .getByRole("button", { name: "Attiva il mio account" })
     .click();

@@ -131,6 +131,20 @@ Lo script stampa un link valido un'ora con cui il titolare sceglie la password. 
 
 Il logo si carica dall'app: *Impostazioni studio*, come titolare.
 
+I dati del titolare per l'informativa privacy (`/privacy` e attivazione) si impostano dall'SQL editor di Supabase; le parti lasciate vuote non compaiono, l'email è quella di `--email`:
+
+```sql
+update public.studios
+   set app_name = 'Nome dell''app',
+       privacy_holder = 'dott. Nome Cognome',
+       privacy_qualification = 'biologo nutrizionista iscritto all''Albo dei Biologi n. 00000',
+       vat_number = '00000000000',
+       legal_address = 'Via ..., CAP Comune (PR)'
+ where slug = 'nome-studio';
+```
+
+La pagina si aggiorna entro un'ora (cache del branding) o subito salvando le *Impostazioni studio*.
+
 ### 3.6 GitHub (pannello di GitHub)
 
 1. *Settings › Secrets and variables › Actions › New repository secret*: `APP_URL` (es. `https://app.studio.it`, senza `/` finale) e `CRON_SECRET` (stesso valore di Netlify).
@@ -495,7 +509,7 @@ Conserva una traccia scritta anche se la notifica non è necessaria.
 
 ### Nuova versione dell'informativa
 
-1. Il consulente approva il testo. Aggiorna `copy.privacy` in `src/lib/copy/it.ts` e togli il riquadro "DA FAR VERIFICARE AL CONSULENTE PRIVACY".
+1. Il consulente approva il testo. Aggiorna `copy.privacy` in `src/lib/copy/it.ts` (con `draft: true` compare il riquadro "DA FAR VERIFICARE AL CONSULENTE PRIVACY") e la data in `copy.privacy.version`.
 2. Cambia `PRIVACY_POLICY_VERSION` in `src/lib/constants/domain.ts`: le nuove attivazioni salvano la nuova versione in `privacy_consents`.
 3. Chiedere di nuovo il consenso a chi ha già un account non è previsto nella 1.0: se il consulente lo richiede, va sviluppato.
 

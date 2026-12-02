@@ -10,8 +10,7 @@ const valid = {
   birthDate: "1990-05-14",
   heightCm: "172",
   password: "password123",
-  privacyNotice: true,
-  healthData: true,
+  consent: true,
 };
 
 describe("activationSchema", () => {

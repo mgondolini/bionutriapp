@@ -48,10 +48,9 @@ export const activationSchema = z.object({
   birthDate: requiredBirthDate,
   heightCm: requiredHeight,
   password: passwordSchema,
-  // Due dichiarazioni distinte (NF-06): presa visione dell'informativa e
-  // consenso esplicito al trattamento dei dati sanitari (art. 9 GDPR).
-  privacyNotice: z.literal(true, { error: v.privacyNoticeRequired }),
-  healthData: z.literal(true, { error: v.healthDataRequired }),
+  // Un solo consenso (informativa 1.0, NF-06): presa visione e consenso
+  // esplicito all'uso dell'app per i dati sanitari (art. 9.2.a GDPR).
+  consent: z.literal(true, { error: v.consentRequired }),
 });
 export type ActivationInput = z.output<typeof activationSchema>;
 
@@ -64,8 +63,7 @@ export type ActivationFormValues = {
   birthDate: string;
   heightCm: string;
   password: string;
-  privacyNotice: boolean;
-  healthData: boolean;
+  consent: boolean;
 };
 
 /** Nuovo link a un cliente già attivo (N-02): solo la nuova password. */

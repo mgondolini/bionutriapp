@@ -75,7 +75,7 @@ export const ROUTES = {
  * dell'attivazione (privacy_consents). Va cambiata a ogni modifica sostanziale
  * del testo della pagina /privacy.
  */
-export const PRIVACY_POLICY_VERSION = "1.0-bozza";
+export const PRIVACY_POLICY_VERSION = "1.0";
 
 /** Voci del menu del cliente (C-01); `locked` = nascosta in Onboarding. */
 export const CLIENT_NAV = [
