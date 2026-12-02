@@ -135,3 +135,7 @@ In breve:
 4. Imposta il secret `CRON_SECRET` della GitHub Action di manutenzione.
 
 Prima di usare l'app con dati reali, vedi le questioni aperte in [CHANGELOG.md](CHANGELOG.md#note-per-la-messa-in-produzione).
+
+
+
+
