@@ -6,6 +6,11 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Non rilasciato]
 
+### Modificato
+
+- Informativa privacy 1.0 (1° dicembre 2026) al posto della bozza: titolare, dati trattati, basi giuridiche, fornitori (Supabase, DigitalOcean, Brevo) e trasferimenti, conservazione, diritti. I dati del titolare (nome, qualifica, partita IVA, sede, email) e il nome dell'app si impostano per studio nel database. All'attivazione una sola casella di consenso, non pre-spuntata e obbligatoria; chiudere l'informativa non la spunta più.
+- Attivazione dell'account: anche la data di nascita è obbligatoria, come nome, cognome, email e altezza. I clienti già attivi non devono fare nulla; lo staff può continuare a creare clienti senza data di nascita.
+
 ## [1.3.0] - 2026-11-30
 
 Percorso del cliente con check e Meet, preparazione della chiamata di onboarding, foto di avanzamento, note cliniche, libreria video, notifiche e promemoria, visualizzatore PDF nell'app e nuovo sistema colore.

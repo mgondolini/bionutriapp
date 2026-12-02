@@ -13,7 +13,10 @@ import { copy } from "@/lib/copy/it";
 import { formatLongDate } from "@/lib/format";
 import { formatPhone } from "@/lib/phone";
 import { getActivationView } from "@/server/services/invites.service";
-import { getStudioBySlug } from "@/server/services/studio.service";
+import {
+  getStudioBySlug,
+  getStudioPrivacy,
+} from "@/server/services/studio.service";
 
 const t = copy.activation;
 
@@ -37,6 +40,7 @@ async function Activation({
   if (view.kind === "invalid") return <InvalidActivationLink />;
 
   const studio = await getStudioBySlug(view.studio.slug);
+  const privacy = await getStudioPrivacy(studio);
   const { client } = view;
 
   return (
@@ -69,7 +73,7 @@ async function Activation({
             </p>
             <ActivationForm
               token={token}
-              studioName={studio.name}
+              privacy={privacy}
               initial={{
                 firstName: client.firstName,
                 lastName: client.lastName,

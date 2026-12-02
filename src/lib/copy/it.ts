@@ -34,6 +34,11 @@ import type { LoginReason } from "@/lib/auth/route-decision";
 import type { JourneyAction } from "@/lib/domain/journey";
 import type { CircumferenceStatus } from "@/lib/domain/tracking/circumferences";
 import type { EntryAuthorBadge } from "@/lib/domain/tracking/labels";
+import {
+  joinPresent,
+  type PrivacySection,
+  type StudioPrivacy,
+} from "@/lib/privacy/notice";
 
 const accountStatus: Record<AccountStatus, string> = {
   to_invite: "Da invitare",
@@ -584,7 +589,7 @@ export const copy = {
       actions: {
         newClient: "Nuovo cliente",
         importCsv: "Importa CSV",
-        invite: "Invia invito su WhatsApp",
+        invite: "Invia invito",
         reinvite: "Reinvia invito",
         detail: "Dettaglio",
         detailFor: (name: string) => `Dettaglio ${name}`,
@@ -980,8 +985,8 @@ export const copy = {
             `Messaggio che si apre in WhatsApp, verso ${phone}`,
           previewLinkPlaceholder: "[link personale]",
           previewNote: "Solo il tuo nome e il link",
-          send: "Invia invito su WhatsApp",
-          resend: "Reinvia invito su WhatsApp",
+          send: "Invia invito",
+          resend: "Reinvia invito",
           newLink: "Invia nuovo link su WhatsApp",
           sendHint:
             "Si apre WhatsApp con il messaggio pronto. L'app registra la data dell'invio.",
@@ -1613,7 +1618,7 @@ export const copy = {
     email: "Email",
     emailPlaceholder: "nome@email.it",
     emailHint: "Ti serve per accedere e per recuperare la password da solo.",
-    birthDate: "Data di nascita (facoltativa)",
+    birthDate: "Data di nascita",
     height: "Altezza (cm)",
     heightHint: "Serve al nutrizionista insieme al peso.",
     passwordTitle: "Scegli la password",
@@ -1623,12 +1628,11 @@ export const copy = {
     showPassword: "Mostra la password",
     hidePassword: "Nascondi la password",
     consentTitle: "Privacy",
-    privacyNotice: "Ho letto l'informativa privacy",
     privacyNoticeLink: "Leggi l'informativa",
     privacyDialogTitle: "Informativa privacy",
-    privacyAccept: "Ho letto l'informativa",
-    healthData:
-      "Acconsento al trattamento dei miei dati sulla salute (misure, abitudini, piani alimentari) per il percorso con lo studio.",
+    // Un solo consenso (informativa 1.0): presa visione e uso dell'app per i dati sulla salute
+    consent: (appName: string) =>
+      `Ho letto l'informativa privacy e acconsento al trattamento dei miei dati relativi alla salute (misure, abitudini, foto e documenti del percorso) tramite l'app ${appName}, anche da parte dei fornitori tecnici indicati. So che posso revocare il consenso in qualsiasi momento.`,
     submit: "Attiva il mio account",
     submitting: "Attivazione…",
     validUntil: (date: string) => `Link personale, valido fino al ${date}.`,
@@ -1650,91 +1654,192 @@ export const copy = {
       nameTooLong: "Massimo 80 caratteri.",
       emailRequired: "Inserisci la tua email.",
       emailInvalid: "Inserisci un indirizzo email valido.",
+      birthDateRequired: "Inserisci la data di nascita.",
       birthDateInvalid: "Data di nascita non valida.",
-      privacyNoticeRequired:
-        "Per attivare l'account conferma di aver letto l'informativa.",
-      healthDataRequired:
-        "Per attivare l'account serve il consenso al trattamento dei dati sulla salute.",
+      consentRequired:
+        "Per attivare l'account serve il consenso al trattamento dei dati.",
     },
   },
-  // Informativa privacy (NF-06): struttura e testi segnaposto, da far
-  // verificare al consulente prima del rilascio.
+  // Informativa privacy (NF-06), versione 1.0 del 1° dicembre 2026
+  // (docs/Informativa privacy – App Extreme Makeover.md). I dati del
+  // titolare arrivano dallo studio (get_studio_privacy).
   privacy: {
     metaTitle: "Informativa privacy",
     title: "Informativa sul trattamento dei dati personali",
     // true finché il testo è una bozza: mostra l'avviso in cima all'informativa
-    draft: true,
+    draft: false,
     reviewBanner: "DA FAR VERIFICARE AL CONSULENTE PRIVACY",
     close: "Chiudi",
     closeAria: "Chiudi l'informativa",
     reviewNote:
       "Bozza con testi segnaposto: non è ancora l'informativa definitiva dello studio.",
-    version: (version: string) => `Versione ${version}`,
-    placeholder: "Segnaposto",
-    sections: (studioName: string) => [
-      {
-        title: "1. Titolare del trattamento",
-        body: [
-          `Il titolare del trattamento è ${studioName}, [indirizzo della sede, partita IVA, email e PEC da completare].`,
-          "[Eventuale responsabile della protezione dei dati (DPO): indicare se nominato e i suoi contatti.]",
-        ],
-      },
-      {
-        title: "2. Dati trattati",
-        body: [
-          "Dati identificativi e di contatto: nome, cognome, numero di cellulare, email, data di nascita (facoltativa), altezza.",
-          "Dati relativi alla salute (art. 9 GDPR): piani alimentari e altri documenti caricati dallo studio, peso e circonferenze, abitudini (acqua, passi, sonno), allenamenti e note inserite da te.",
-          "Dati tecnici: credenziali di accesso (la password è conservata solo in forma cifrata), sessioni e, se le attivi, l'indirizzo tecnico per le notifiche del tuo dispositivo.",
-        ],
-      },
-      {
-        title: "3. Finalità e basi giuridiche",
-        body: [
-          "Gestione del percorso nutrizionale e del rapporto con lo studio: esecuzione del contratto (art. 6, par. 1, lett. b GDPR).",
-          "Trattamento dei dati sulla salute: consenso esplicito (art. 9, par. 2, lett. a GDPR) [oppure altra base da indicare: verificare con il consulente].",
-          "Invio di notifiche sul dispositivo: solo se le attivi; il testo non contiene mai dati sulla salute.",
-          "[Eventuali obblighi di legge, ad esempio fiscali e contabili.]",
-        ],
-      },
-      {
-        title: "4. Destinatari e fornitori",
-        body: [
-          "I dati sono accessibili solo allo studio. Alcuni fornitori trattano i dati per conto dello studio come responsabili del trattamento (art. 28 GDPR):",
-          "Supabase (database, archivio dei documenti, autenticazione), server nell'Unione Europea (Francoforte).",
-          "Netlify (hosting dell'applicazione) [regione dei server e garanzie per l'eventuale trasferimento negli Stati Uniti da verificare].",
-          "[Brevo] (invio delle email di recupero password e di conferma dell'indirizzo).",
-          "Servizi di notifica dei produttori di browser e sistemi operativi (Apple, Google, Mozilla, Microsoft): ricevono solo un messaggio generico, senza dati sulla salute.",
-          "Il link di attivazione ti arriva tramite WhatsApp dal telefono dello studio.",
-        ],
-      },
-      {
-        title: "5. Trasferimenti fuori dall'Unione Europea",
-        body: [
-          "[Indicare se alcuni fornitori trasferiscono dati fuori dall'UE e con quali garanzie, ad esempio le clausole contrattuali standard.]",
-        ],
-      },
-      {
-        title: "6. Conservazione",
-        body: [
-          "[Per tutta la durata del percorso e per X anni dalla sua conclusione: periodo da definire.]",
-          "Gli inviti scaduti vengono eliminati automaticamente dopo 90 giorni.",
-        ],
-      },
-      {
-        title: "7. I tuoi diritti",
-        body: [
-          "Puoi chiedere allo studio l'accesso ai tuoi dati e una loro copia, la rettifica, la cancellazione, la limitazione del trattamento, la portabilità e opporti al trattamento (artt. 15–22 GDPR).",
-          "Puoi revocare in qualsiasi momento il consenso al trattamento dei dati sulla salute, senza pregiudicare la liceità del trattamento svolto prima della revoca; senza consenso lo studio non potrà più seguirti tramite l'app.",
-          "Puoi proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).",
-        ],
-      },
-      {
-        title: "8. Contatti",
-        body: [
-          `Per esercitare i tuoi diritti scrivi a ${studioName}: [email dello studio da completare].`,
-        ],
-      },
-    ],
+    version: (version: string) =>
+      `Artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR) · Versione ${version} del 1° dicembre 2026`,
+    intro: (appName: string) =>
+      `Questa informativa spiega come vengono trattati i tuoi dati quando usi l'app ${appName} per seguire il tuo percorso nutrizionale.`,
+    sections: (p: StudioPrivacy): PrivacySection[] => {
+      const holder = p.holder ?? p.name;
+      const email = p.email ?? "[email da completare]";
+      return [
+        {
+          title: "1. Titolare del trattamento",
+          blocks: [
+            `Titolare del trattamento: ${joinPresent([
+              holder,
+              p.qualification,
+              p.vatNumber ? `P.IVA ${p.vatNumber}` : null,
+              p.address ? `con studio in ${p.address}` : null,
+            ])}. Email: ${email}.`,
+            "Il titolare non ha nominato un responsabile della protezione dei dati (DPO), perché non è obbligatorio per la sua attività.",
+          ],
+        },
+        {
+          title: "2. Quali dati trattiamo",
+          blocks: [
+            {
+              list: [
+                {
+                  label: "Dati identificativi e di contatto",
+                  text: "nome, cognome, cellulare, email, data di nascita, altezza.",
+                },
+                {
+                  label: "Dati relativi alla salute (art. 9 GDPR)",
+                  text: "anamnesi e note cliniche, note delle visite, piani alimentari, schede di allenamento e report; peso e circonferenze; abitudini registrate da te (acqua, passi, sonno, allenamenti); foto del corpo per il confronto dei progressi.",
+                },
+                {
+                  label: "Dati tecnici",
+                  text: "credenziali di accesso (la password è conservata solo in forma cifrata), dati di sessione, registri tecnici di sicurezza e, se attivi le notifiche, l'identificativo del tuo dispositivo per riceverle.",
+                },
+              ],
+            },
+            "I dati li fornisci tu o li inserisce il nutrizionista durante il percorso. L'app non usa cookie di profilazione, strumenti di analisi statistica o pubblicità.",
+          ],
+        },
+        {
+          title: "3. Perché li trattiamo e su quale base",
+          blocks: [
+            {
+              table: {
+                head: ["Finalità", "Base giuridica"],
+                rows: [
+                  [
+                    "Prestazione professionale: valutazione, piani alimentari, visite e controlli",
+                    "Esecuzione del contratto (art. 6.1.b) e finalità di cura da parte di un professionista sanitario tenuto al segreto professionale (art. 9.2.h e 9.3)",
+                  ],
+                  [
+                    "Uso dell'app: consultare i file, registrare misure e abitudini, caricare foto, ricevere comunicazioni dallo studio",
+                    "Tuo consenso esplicito (art. 9.2.a), richiesto all'attivazione dell'account",
+                  ],
+                  [
+                    "Notifiche sul dispositivo",
+                    "Tuo consenso, dato attivandole; puoi disattivarle quando vuoi. Il testo non contiene mai dati sulla salute",
+                  ],
+                  [
+                    "Sicurezza dell'app e prevenzione di abusi",
+                    "Legittimo interesse del titolare (art. 6.1.f)",
+                  ],
+                  [
+                    "Obblighi fiscali e contabili (fatturazione)",
+                    "Obbligo di legge (art. 6.1.c)",
+                  ],
+                ],
+              },
+            },
+            "I dati non sono usati per marketing, profilazione, decisioni automatizzate o ricerca.",
+            "Fornire i dati è necessario per ricevere la prestazione. Senza il consenso all'uso dell'app puoi comunque essere seguito dallo studio, ma senza l'app.",
+          ],
+        },
+        {
+          title: "4. Chi può vedere i dati",
+          blocks: [
+            "I dati sono accessibili al titolare. Alcuni soggetti li trattano per suo conto come responsabili del trattamento (art. 28 GDPR), vincolati da contratto e riservatezza:",
+            {
+              table: {
+                head: ["Soggetto", "Ruolo", "Dove sono i dati"],
+                rows: [
+                  [
+                    "Monica Gondolini (monica.gondolini@gmail.com)",
+                    "Sviluppo, manutenzione e assistenza tecnica dell'app; accede ai dati solo quando serve per questi motivi",
+                    "—",
+                  ],
+                  [
+                    "Supabase",
+                    "Database, archivio dei documenti e delle foto, autenticazione",
+                    "UE, Francoforte (Germania)",
+                  ],
+                  [
+                    "DigitalOcean",
+                    "Hosting dell'applicazione (App Platform)",
+                    "UE, Francoforte (Germania)",
+                  ],
+                  [
+                    "Brevo",
+                    "Invio delle email di servizio (conferma indirizzo, recupero password)",
+                    "UE",
+                  ],
+                ],
+              },
+            },
+            "I servizi di notifica di Apple, Google, Mozilla e Microsoft ricevono solo un messaggio generico con il nome dello studio, mai dati sulla salute. Il link di attivazione ti arriva via WhatsApp dal telefono dello studio e contiene solo un codice di accesso.",
+            "I dati possono essere comunicati ad autorità pubbliche solo se lo impone la legge. Non sono mai venduti né diffusi.",
+          ],
+        },
+        {
+          title: "5. Trasferimenti fuori dall'Unione Europea",
+          blocks: [
+            "I dati sono conservati su server nell'Unione Europea. Supabase e DigitalOcean sono però società con sede negli Stati Uniti e possono accedere ai dati da fuori dall'UE, per esempio per assistenza tecnica. In questi casi il trasferimento è protetto dalle clausole contrattuali standard approvate dalla Commissione europea, incluse nei loro accordi sul trattamento dei dati. Puoi chiederne copia al titolare.",
+          ],
+        },
+        {
+          title: "6. Per quanto tempo li conserviamo",
+          blocks: [
+            {
+              list: [
+                {
+                  label: "Dati del percorso e dati sanitari",
+                  text: "per tutta la durata del percorso e per 10 anni dalla sua conclusione, a tutela tua e del professionista.",
+                },
+                {
+                  label: "Dati fiscali",
+                  text: "10 anni, come previsto dalla legge.",
+                },
+                {
+                  label: "Account e dati tecnici",
+                  text: "l'account viene disattivato alla fine del percorso; i registri tecnici sono conservati al massimo 12 mesi.",
+                },
+                {
+                  label: "Inviti non usati",
+                  text: "eliminati automaticamente dopo 90 giorni.",
+                },
+              ],
+            },
+            "Alla scadenza i dati vengono cancellati o resi anonimi.",
+          ],
+        },
+        {
+          title: "7. I tuoi diritti",
+          blocks: [
+            "Puoi chiedere in ogni momento l'accesso ai tuoi dati e una copia, la rettifica, la cancellazione, la limitazione del trattamento e la portabilità, e puoi opporti al trattamento basato sul legittimo interesse (artt. 15–22 GDPR). La cancellazione può essere limitata dai dati che il professionista deve conservare per legge.",
+            "Puoi revocare il consenso quando vuoi, senza conseguenze sul trattamento già svolto. Dopo la revoca l'accesso all'app viene chiuso, ma lo studio può continuare a seguirti fuori dall'app.",
+            "Se ritieni che il trattamento violi il GDPR puoi proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).",
+          ],
+        },
+        {
+          title: "8. Come contattarci",
+          blocks: [
+            `Per esercitare i tuoi diritti o per qualsiasi domanda scrivi a ${email}${
+              p.address ? ` oppure a ${holder}, ${p.address}` : ""
+            }. Rispondiamo entro 30 giorni.`,
+          ],
+        },
+        {
+          title: "9. Modifiche",
+          blocks: [
+            "Se questa informativa cambia, ti avvisiamo nell'app. Se cambiano le finalità o i soggetti che trattano i dati sanitari, ti chiederemo di nuovo il consenso.",
+          ],
+        },
+      ];
+    },
   },
   manifest: {
     description: (studioName: string) => `L'area riservata di ${studioName}`,

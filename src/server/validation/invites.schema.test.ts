@@ -7,11 +7,10 @@ const valid = {
   firstName: "Giulia",
   lastName: "Bianchi",
   email: " Giulia.B@Email.it ",
-  birthDate: "",
+  birthDate: "1990-05-14",
   heightCm: "172",
   password: "password123",
-  privacyNotice: true,
-  healthData: true,
+  consent: true,
 };
 
 describe("activationSchema", () => {
@@ -30,6 +29,14 @@ describe("activationSchema", () => {
     expect(activationSchema.parse(valid).heightCm).toBe(172);
     for (const heightCm of ["", "1,72", "90", "250"]) {
       const result = activationSchema.safeParse({ ...valid, heightCm });
+      expect(result.success).toBe(false);
+    }
+  });
+
+  it("richiede la data di nascita valida e non futura", () => {
+    expect(activationSchema.parse(valid).birthDate).toBe("1990-05-14");
+    for (const birthDate of ["", "   ", "2099-01-01", "non-data"]) {
+      const result = activationSchema.safeParse({ ...valid, birthDate });
       expect(result.success).toBe(false);
     }
   });

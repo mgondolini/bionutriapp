@@ -3,6 +3,7 @@ import "server-only";
 import { updateTag } from "next/cache";
 
 import type { LogoMimeType } from "@/lib/constants/domain";
+import type { StudioPrivacy } from "@/lib/privacy/notice";
 import { toStudioBranding, type StudioBranding } from "@/lib/studio/branding";
 import * as studioRepository from "@/server/repositories/studio.repository";
 import { getSession } from "@/server/services/session.service";
@@ -87,4 +88,26 @@ export async function updateStudioSettings(
 /** Branding di uno studio dato lo slug (es. lo studio dell'invito nella pagina di attivazione). */
 export async function getStudioBySlug(slug: string): Promise<StudioBranding> {
   return toStudioBranding(await studioRepository.getStudioBrandingBySlug(slug));
+}
+
+/**
+ * Titolare del trattamento dell'informativa (NF-06). Senza i dati dello studio
+ * restano nome e app dello studio del branding; le parti mancanti si saltano.
+ */
+export async function getStudioPrivacy(
+  studio: Pick<StudioBranding, "slug" | "name">,
+): Promise<StudioPrivacy> {
+  const row = studio.slug
+    ? await studioRepository.getStudioPrivacyBySlug(studio.slug)
+    : null;
+  const name = row?.name ?? studio.name;
+  return {
+    name,
+    appName: row?.app_name ?? name,
+    holder: row?.holder ?? null,
+    qualification: row?.qualification ?? null,
+    vatNumber: row?.vat_number ?? null,
+    address: row?.address ?? null,
+    email: row?.email ?? null,
+  };
 }

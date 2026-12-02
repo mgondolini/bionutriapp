@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { copy } from "@/lib/copy/it";
+import type { StudioPrivacy } from "@/lib/privacy/notice";
 import { useHydrated } from "@/lib/use-hydrated";
 import { activateAccountAction } from "@/server/actions/invites.actions";
 import {
@@ -66,12 +67,6 @@ const DATA_FIELDS: {
   },
 ];
 
-/** Presa visione dell'informativa e consenso ai dati sanitari, separati (NF-06). */
-const CONSENTS: { name: "privacyNotice" | "healthData"; label: string }[] = [
-  { name: "privacyNotice", label: t.privacyNotice },
-  { name: "healthData", label: t.healthData },
-];
-
 /**
  * Attivazione (C-08): un solo form per i due percorsi. Cliente già nel
  * database (C1) = dati precompilati da verificare; nuovo cliente (C2) = dati
@@ -80,12 +75,12 @@ const CONSENTS: { name: "privacyNotice" | "healthData"; label: string }[] = [
  */
 export function ActivationForm({
   token,
-  studioName,
+  privacy,
   initial,
 }: {
   token: string;
-  /** Titolare del trattamento nell'informativa. */
-  studioName: string;
+  /** Titolare del trattamento e nome dell'app nell'informativa e nel consenso. */
+  privacy: StudioPrivacy;
   initial: {
     firstName: string;
     lastName: string | null;
@@ -110,8 +105,7 @@ export function ActivationForm({
       birthDate: initial.birthDate ?? "",
       heightCm: initial.heightCm === null ? "" : String(initial.heightCm),
       password: "",
-      privacyNotice: false,
-      healthData: false,
+      consent: false,
     },
   });
 
@@ -228,48 +222,41 @@ export function ActivationForm({
           }
         >
           <div className="flex flex-col gap-6">
-            <PrivacyNoticeContent studioName={studioName} />
-            {/* Spunta solo la presa visione: il consenso ai dati sulla salute resta una scelta separata (art. 9 GDPR). */}
+            <PrivacyNoticeContent privacy={privacy} />
+            {/* Chiude soltanto: il consenso si dà con la casella del form, mai in automatico. */}
             <Button
               type="button"
               size="lg"
               className="sticky bottom-0 w-full"
-              onClick={() => {
-                form.setValue("privacyNotice", true, { shouldValidate: true });
-                setPrivacyOpen(false);
-              }}
+              onClick={() => setPrivacyOpen(false)}
             >
-              {t.privacyAccept}
+              {copy.privacy.close}
             </Button>
           </div>
         </ResponsiveDialog>
-        <FieldGroup className="gap-3">
-          {CONSENTS.map(({ name, label }) => (
-            <Controller
-              key={name}
-              name={name}
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <label className="flex min-h-11 items-start gap-3 text-sm">
-                    <input
-                      type="checkbox"
-                      name={field.name}
-                      ref={field.ref}
-                      checked={field.value}
-                      onChange={(event) => field.onChange(event.target.checked)}
-                      onBlur={field.onBlur}
-                      aria-invalid={fieldState.invalid}
-                      className="mt-0.5 size-[22px] shrink-0 accent-(--primary)"
-                    />
-                    <span>{label}</span>
-                  </label>
-                  <FieldError errors={[fieldState.error]} />
-                </Field>
-              )}
-            />
-          ))}
-        </FieldGroup>
+        {/* Un solo consenso, non pre-spuntato e obbligatorio (informativa 1.0, NF-06). */}
+        <Controller
+          name="consent"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <label className="flex min-h-11 items-start gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  name={field.name}
+                  ref={field.ref}
+                  checked={field.value}
+                  onChange={(event) => field.onChange(event.target.checked)}
+                  onBlur={field.onBlur}
+                  aria-invalid={fieldState.invalid}
+                  className="mt-0.5 size-[22px] shrink-0 accent-(--primary)"
+                />
+                <span>{t.consent(privacy.appName)}</span>
+              </label>
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
       </FieldSet>
 
       <Button

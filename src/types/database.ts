@@ -1266,38 +1266,53 @@ export type Database = {
       };
       studios: {
         Row: {
+          app_name: string | null;
           contact_email: string | null;
           created_at: string;
           id: string;
+          legal_address: string | null;
           logo_path: string | null;
           name: string;
           primary_color: string;
+          privacy_holder: string | null;
+          privacy_qualification: string | null;
           slug: string;
           timezone: string;
           updated_at: string;
+          vat_number: string | null;
         };
         ComputedFields: never;
         Insert: {
+          app_name?: string | null;
           contact_email?: string | null;
           created_at?: string;
           id?: string;
+          legal_address?: string | null;
           logo_path?: string | null;
           name: string;
           primary_color?: string;
+          privacy_holder?: string | null;
+          privacy_qualification?: string | null;
           slug: string;
           timezone?: string;
           updated_at?: string;
+          vat_number?: string | null;
         };
         Update: {
+          app_name?: string | null;
           contact_email?: string | null;
           created_at?: string;
           id?: string;
+          legal_address?: string | null;
           logo_path?: string | null;
           name?: string;
           primary_color?: string;
+          privacy_holder?: string | null;
+          privacy_qualification?: string | null;
           slug?: string;
           timezone?: string;
           updated_at?: string;
+          vat_number?: string | null;
         };
         Relationships: [];
       };
@@ -1762,6 +1777,18 @@ export type Database = {
           name: string;
           primary_color: string;
           slug: string;
+        }[];
+      };
+      get_studio_privacy: {
+        Args: { p_slug: string };
+        Returns: {
+          address: string;
+          app_name: string;
+          email: string;
+          holder: string;
+          name: string;
+          qualification: string;
+          vat_number: string;
         }[];
       };
       journey_reminder_candidates: {

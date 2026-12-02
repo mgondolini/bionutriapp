@@ -204,8 +204,9 @@ export async function activate(
         email: input.email,
         birth_date: input.birthDate,
         height_cm: input.heightCm,
-        privacy_notice: input.privacyNotice,
-        health_data: input.healthData,
+        // il consenso unico vale come presa visione e come consenso ai dati sanitari
+        privacy_notice: input.consent,
+        health_data: input.consent,
         policy_version: PRIVACY_POLICY_VERSION,
       },
     );

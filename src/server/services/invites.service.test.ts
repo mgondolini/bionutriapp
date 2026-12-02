@@ -147,11 +147,10 @@ function input(token: string) {
     firstName: "Anna",
     lastName: "Rossi",
     email: "anna.rossi@example.test",
-    birthDate: null,
+    birthDate: "1990-05-14",
     heightCm: 172,
     password: "password123",
-    privacyNotice: true as const,
-    healthData: true as const,
+    consent: true as const,
   };
 }
 

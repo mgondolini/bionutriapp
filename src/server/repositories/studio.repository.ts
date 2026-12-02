@@ -41,6 +41,35 @@ export async function getStudioBrandingBySlug(
   return data?.[0] ?? null;
 }
 
+export type StudioPrivacyRow = {
+  name: string;
+  app_name: string | null;
+  holder: string | null;
+  qualification: string | null;
+  vat_number: string | null;
+  address: string | null;
+  email: string | null;
+};
+
+/**
+ * Titolare del trattamento per l'informativa (get_studio_privacy), senza
+ * sessione: in cache con lo stesso tag del branding.
+ */
+export async function getStudioPrivacyBySlug(
+  slug: string,
+): Promise<StudioPrivacyRow | null> {
+  "use cache";
+  cacheTag(studioBrandingTag(slug));
+  cacheLife("hours");
+
+  const supabase = createPublicClient();
+  const { data, error } = await supabase.rpc("get_studio_privacy", {
+    p_slug: slug,
+  });
+  if (error) throw error;
+  return data?.[0] ?? null;
+}
+
 /** Aggiorna il branding: la RLS consente l'update solo al titolare dello studio. */
 export async function updateStudio(
   studioId: string,
