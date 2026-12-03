@@ -71,9 +71,13 @@ export function deriveSessionState(
 }
 
 /**
- * Nome della sessione. Lo staff vede "Check omaggio" e i check numerati
- * senza l'omaggio; il cliente vede l'omaggio come un check qualsiasi
- * (Check 1, Check 2…), senza sapere quale sia.
+ * Nome della sessione. L'onboarding conta come primo incontro: i check
+ * proseguono da 2 e l'ultimo numero è il totale delle sessioni (Onboarding,
+ * Check 2, …, Check 6); senza onboarding partono da 1. Lo staff vede
+ * "Check omaggio" e i check numerati senza l'omaggio; il cliente vede
+ * l'omaggio come un check qualsiasi, senza sapere quale sia.
+ * Solo nomi mostrati: quali check hanno le foto lo decide la numerazione di
+ * photoSessionsOfJourney (src/lib/photos/checks.ts) e del database.
  */
 export type SessionName =
   { kind: "onboarding" } | { kind: "gift" } | { kind: "check"; number: number };
@@ -86,6 +90,7 @@ export function sessionNames(
   let number = 0;
   for (const session of [...sessions].sort((a, b) => a.position - b.position)) {
     if (session.type === "onboarding") {
+      number += 1;
       names.set(session.id, { kind: "onboarding" });
     } else if (session.type === "gift" && audience === "staff") {
       names.set(session.id, { kind: "gift" });

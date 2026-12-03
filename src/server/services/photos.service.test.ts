@@ -240,11 +240,11 @@ describe("getStaffPhotos", () => {
   it("prima i set aperti (anche le foto di partenza), poi i prossimi dal più vicino", async () => {
     const data = await service.getStaffPhotos(STUDIO, CLIENT);
     expect(data?.sets.map((s) => [s.label, s.state])).toEqual([
-      ["Check 3", "to_upload"],
+      ["Check 4", "to_upload"],
       ["Onboarding", "to_upload"],
-      ["Check 6", "future"],
-      ["Check 9", "future"],
-      ["Check 11", "future"],
+      ["Check 7", "future"],
+      ["Check 10", "future"],
+      ["Check 12", "future"],
     ]);
     expect(data?.sets[0]?.canEdit).toBe(true);
     expect(data?.sets[2]?.canEdit).toBe(false);
@@ -263,7 +263,7 @@ describe("getStaffPhotos", () => {
     // il set aperto (onboarding) resta sopra
     expect(data?.sets.map((s) => s.label).slice(0, 2)).toEqual([
       "Onboarding",
-      "Check 3",
+      "Check 4",
     ]);
     expect(data?.sets[1]).toMatchObject({ state: "saved", canEdit: false });
     expect(data?.sets[1]?.photos.map((p) => p.url)).toEqual([

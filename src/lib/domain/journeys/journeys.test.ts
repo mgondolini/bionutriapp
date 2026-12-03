@@ -285,6 +285,27 @@ describe("sessioni", () => {
     ]);
   });
 
+  it("nomi: l'onboarding conta come primo incontro, l'ultimo check è il totale", () => {
+    const sessions = [
+      session(0, { type: "onboarding" }),
+      session(1),
+      session(2, { type: "gift" }),
+      session(3),
+    ];
+    expect([...sessionNames(sessions, "staff").values()]).toEqual([
+      { kind: "onboarding" },
+      { kind: "check", number: 2 },
+      { kind: "gift" },
+      { kind: "check", number: 3 },
+    ]);
+    expect([...sessionNames(sessions, "client").values()]).toEqual([
+      { kind: "onboarding" },
+      { kind: "check", number: 2 },
+      { kind: "check", number: 3 },
+      { kind: "check", number: 4 },
+    ]);
+  });
+
   it("mese del percorso", () => {
     expect(journeyMonth("2026-04-14", 12, "2026-11-12")).toEqual({
       current: 7,

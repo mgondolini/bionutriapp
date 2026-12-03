@@ -113,9 +113,9 @@ test("lo staff crea un percorso di 1 anno con 12 sessioni e le date calcolate", 
     .getByRole("button");
   await expect(squares).toHaveCount(12);
   await expect(square(page, /^Onboarding 14 apr 2026/)).toBeVisible();
-  await expect(square(page, /^Check 1 17 mag 2026/)).toBeVisible();
-  await expect(square(page, /^Check 7 2 dic 2026/)).toBeVisible();
-  await expect(square(page, /^Check 11 14 apr 2027/)).toBeVisible();
+  await expect(square(page, /^Check 2 17 mag 2026/)).toBeVisible();
+  await expect(square(page, /^Check 8 2 dic 2026/)).toBeVisible();
+  await expect(square(page, /^Check 12 14 apr 2027/)).toBeVisible();
   await expect(page.getByText("14 aprile 2027")).toBeVisible();
 });
 
@@ -126,14 +126,14 @@ test("una data modificata resta ferma al ricalcolo, si notifica e si ripristina"
   await expect(page).toHaveURL(/\/admin/);
   await openJourneyTab(page, client.clientId);
 
-  await square(page, /^Check 8/).click();
+  await square(page, /^Check 9/).click();
   await page.getByLabel("Data della sessione").fill("2027-01-11");
   await page.getByLabel(/^Ora/).fill("10:30");
   await page
     .getByRole("button", { name: /^Salva( e notifica il cliente)?$/ })
     .click();
   await expect(page.getByText("Sessione salvata")).toBeVisible();
-  await expect(square(page, /^Check 8 11 gen 2027.*Modificata/)).toBeVisible();
+  await expect(square(page, /^Check 9 11 gen 2027.*Modificata/)).toBeVisible();
 
   // la push parte dopo la risposta: senza dispositivi resta "non consegnata"
   const admin = adminClient();
@@ -154,7 +154,7 @@ test("una data modificata resta ferma al ricalcolo, si notifica e si ripristina"
       },
     ]);
 
-  // nuova data di inizio: le altre si ricalcolano, Check 8 resta fermo
+  // nuova data di inizio: le altre si ricalcolano, Check 9 resta fermo
   await page.getByLabel("Data di inizio").fill("2026-04-16");
   await expect(
     page.getByText(
@@ -163,17 +163,17 @@ test("una data modificata resta ferma al ricalcolo, si notifica e si ripristina"
   ).toBeVisible();
   await page.getByRole("button", { name: "Aggiorna le date" }).click();
   await expect(page.getByText("Percorso aggiornato")).toBeVisible();
-  await expect(square(page, /^Check 1 19 mag 2026/)).toBeVisible();
-  await expect(square(page, /^Check 8 11 gen 2027.*Modificata/)).toBeVisible();
+  await expect(square(page, /^Check 2 19 mag 2026/)).toBeVisible();
+  await expect(square(page, /^Check 9 11 gen 2027.*Modificata/)).toBeVisible();
 
   // ripristino: torna la data calcolata dal nuovo inizio
-  await square(page, /^Check 8/).click();
+  await square(page, /^Check 9/).click();
   await page
     .getByRole("button", { name: "Ripristina la data calcolata" })
     .click();
   await expect(page.getByText("Data calcolata ripristinata")).toBeVisible();
-  await expect(square(page, /^Check 8 6 gen 2027/)).toBeVisible();
-  await expect(square(page, /^Check 8.*Modificata/)).toHaveCount(0);
+  await expect(square(page, /^Check 9 6 gen 2027/)).toBeVisible();
+  await expect(square(page, /^Check 9.*Modificata/)).toHaveCount(0);
 });
 
 test("dal percorso concluso si estende con l'omaggio e il cliente torna In percorso", async ({
@@ -328,7 +328,7 @@ test("lo staff segue i tre passaggi: dettagli, Google Calendar, link Meet", asyn
   expect(href.searchParams.get("location")).toBeNull();
   expect(href.searchParams.get("add")).toBe(client.email);
   expect(href.searchParams.get("text")).toMatch(
-    /^📸 Check omaggio - Sara Percorso/,
+    /^📸 Sara Percorso - Check omaggio/,
   );
   await popup.close();
   await expect(page.getByText("2 di 3 passaggi")).toBeVisible();

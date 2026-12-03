@@ -169,9 +169,9 @@ test("il cliente carica due foto, rientra, aggiunge la terza e salva", async ({
   await login(page, giulia.email, PASSWORD);
   await expect(page).toHaveURL(/\/app$/);
   // card in home il giorno del check, voce del menu con il badge
-  await page.getByRole("link", { name: /Carica le foto del Check 3/ }).click();
+  await page.getByRole("link", { name: /Carica le foto del Check 4/ }).click();
   await expect(
-    page.getByRole("heading", { name: "Foto · Check 3" }),
+    page.getByRole("heading", { name: "Foto · Check 4" }),
   ).toBeVisible();
   await page.waitForLoadState("networkidle");
 
@@ -229,7 +229,7 @@ test("il cliente carica due foto, rientra, aggiunge la terza e salva", async ({
     page.getByRole("heading", { name: "Foto salvate" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /Carica le foto del Check 3/ }),
+    page.getByRole("link", { name: /Carica le foto del Check 4/ }),
   ).toHaveCount(0);
 });
 
@@ -263,7 +263,7 @@ test("il nutrizionista completa e salva la bozza di un cliente", async ({
   await expectAccessible(page);
 
   await page.getByRole("button", { name: "Aggiungi le foto mancanti" }).click();
-  const dialog = page.getByRole("dialog", { name: /Foto del Check 3/ });
+  const dialog = page.getByRole("dialog", { name: /Foto del Check 4/ });
   await expect(
     dialog.getByRole("button", { name: "Salva le foto" }),
   ).toBeDisabled();
@@ -303,11 +303,11 @@ test("il nutrizionista completa e salva la bozza di un cliente", async ({
 
   // a schermo intero: frecce ed Esc
   await page.getByRole("button", { name: "Apri a schermo intero" }).click();
-  const viewer = page.getByRole("dialog", { name: "Check 3 · Fronte" });
+  const viewer = page.getByRole("dialog", { name: "Check 4 · Fronte" });
   await expect(viewer).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(
-    page.getByRole("dialog", { name: "Check 3 · Lato" }),
+    page.getByRole("dialog", { name: "Check 4 · Lato" }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -405,11 +405,11 @@ test("smartphone a 390 px: elenco e set senza scorrimento orizzontale", async ({
     );
     expect(overflow).toBeLessThanOrEqual(0);
   }
-  await page.getByRole("link", { name: /Check 3/ }).click();
+  await page.getByRole("link", { name: /Check 4/ }).click();
   await expect(page.getByRole("group", { name: "Vista" })).toBeVisible();
   await page.getByRole("button", { name: "Lato" }).click();
   await expect(
-    page.getByRole("img", { name: /Foto lato, Check 3/ }),
+    page.getByRole("img", { name: /Foto lato, Check 4/ }),
   ).toBeVisible();
   await context.close();
 });
