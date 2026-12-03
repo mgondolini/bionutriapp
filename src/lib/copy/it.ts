@@ -2324,14 +2324,14 @@ export const copy = {
       description:
         "Sessione del tuo percorso. La data la gestisce il tuo nutrizionista.",
       /**
-       * Evento dello staff: "📸 Check 8 - Giulia Bianchi", "🤸 Onboarding -
-       * Giulia Bianchi" (📸 per tutti i check, omaggio compreso).
+       * Evento dello staff: "📸 Giulia Bianchi - Check 8", "🤸 Giulia Bianchi -
+       * Onboarding" (📸 per tutti i check, omaggio compreso).
        */
       staffTitle: (
         name: string,
         client: string,
         type: "onboarding" | "check" | "gift",
-      ) => `${type === "onboarding" ? "🤸" : "📸"} ${name} - ${client}`,
+      ) => `${type === "onboarding" ? "🤸" : "📸"} ${client} - ${name}`,
       staffDescription: (client: string) =>
         `Sessione del percorso di ${client}.`,
       meetLine: "Videochiamata su Google Meet:",

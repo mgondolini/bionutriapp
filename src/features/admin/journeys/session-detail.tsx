@@ -50,7 +50,7 @@ import {
 const t = copy.journeys;
 const st = copy.journeys.admin.steps;
 
-/** Evento dello staff (A17): "📸 Check 8 - Giulia Bianchi", invito all'email del cliente. */
+/** Evento dello staff (A17): "📸 Giulia Bianchi - Check 8", invito all'email del cliente. */
 function staffEvent(
   session: StaffSessionView,
   client: StaffJourneys["client"],

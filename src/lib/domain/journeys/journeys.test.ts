@@ -579,15 +579,15 @@ describe("link del calendario", () => {
 
 describe("titolo dell'evento dello staff", () => {
   const title = copy.journeys.ics.staffTitle;
-  it("📸 per i check (omaggio compreso), 🤸 per l'onboarding, nome completo", () => {
+  it("📸 per i check (omaggio compreso), 🤸 per l'onboarding, nome completo e poi la sessione", () => {
     expect(title("Check 1", "Gino Parigino", "check")).toBe(
-      "📸 Check 1 - Gino Parigino",
+      "📸 Gino Parigino - Check 1",
     );
     expect(title("Check omaggio", "Gino Parigino", "gift")).toBe(
-      "📸 Check omaggio - Gino Parigino",
+      "📸 Gino Parigino - Check omaggio",
     );
     expect(title("Onboarding", "Gino Parigino", "onboarding")).toBe(
-      "🤸 Onboarding - Gino Parigino",
+      "🤸 Gino Parigino - Onboarding",
     );
   });
 });
