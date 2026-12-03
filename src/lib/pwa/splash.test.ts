@@ -18,7 +18,11 @@ describe("schermate di avvio iOS", () => {
   });
 
   it("accetta solo le dimensioni dell'elenco", () => {
-    expect(findSplashSize("1179x2556")).toEqual({ width: 1179, height: 2556 });
+    expect(findSplashSize("1179x2556")).toEqual({
+      width: 1179,
+      height: 2556,
+      pixelRatio: 3,
+    });
     expect(findSplashSize("1000x1000")).toBeNull();
     expect(findSplashSize("../../etc")).toBeNull();
     expect(findSplashSize("99999x99999")).toBeNull();

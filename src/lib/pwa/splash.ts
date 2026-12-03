@@ -58,18 +58,26 @@ export function splashMedia(screen: SplashScreen): string {
   return `(device-width: ${screen.width}px) and (device-height: ${screen.height}px) and (-webkit-device-pixel-ratio: ${screen.pixelRatio}) and (orientation: portrait)`;
 }
 
+/**
+ * Icona al centro della schermata di avvio, in punti come la schermata di
+ * Android 12+: icona maskable di 240 punti di cui si vede il cerchio centrale
+ * di 160. Gli stessi valori sono in public/app/avvio.html (start_url): le due
+ * schermate che iOS mostra una dopo l'altra devono coincidere.
+ */
+export const LAUNCH_ICON_PT = 240;
+export const LAUNCH_ICON_CIRCLE_PT = 160;
+
 /** Dimensione richiesta dall'URL, solo se è tra quelle note (le altre: 404). */
 export function findSplashSize(
   size: string,
-): { width: number; height: number } | null {
+): { width: number; height: number; pixelRatio: number } | null {
   const match = /^(\d{3,4})x(\d{3,4})$/.exec(size);
   if (!match) return null;
   const width = Number(match[1]);
   const height = Number(match[2]);
-  return SPLASH_SCREENS.some((screen) => {
-    const pixels = splashPixels(screen);
+  const screen = SPLASH_SCREENS.find((candidate) => {
+    const pixels = splashPixels(candidate);
     return pixels.width === width && pixels.height === height;
-  })
-    ? { width, height }
-    : null;
+  });
+  return screen ? { width, height, pixelRatio: screen.pixelRatio } : null;
 }

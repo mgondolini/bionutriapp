@@ -1,58 +1,67 @@
-import { APP_BACKGROUND_COLOR, DARK_TEXT_COLOR } from "@/lib/constants/domain";
+import { APP_BACKGROUND_COLOR } from "@/lib/constants/domain";
+import { LAUNCH_ICON_CIRCLE_PT, LAUNCH_ICON_PT } from "@/lib/pwa/splash";
 
 import { StudioAppIcon } from "./studio-app-icon";
+
+/** Margine dell'icona maskable (come /icon/maskable in src/app/icon.tsx). */
+const MASKABLE_PADDING = 0.2;
 
 type StudioSplashProps = {
   name: string;
   primaryColor: string;
   logoDataUrl: string | null;
-  width: number;
-  height: number;
+  /** Densità dello schermo: le misure dell'icona sono in punti. */
+  pixelRatio: number;
 };
 
 /**
- * Schermata di avvio dell'app installata (ImageResponse, solo stili inline):
- * solo il logo dello studio al centro, sullo sfondo dell'app (il nome serve
- * solo alle iniziali, quando manca il logo).
+ * Schermata di avvio dell'app installata su iOS (ImageResponse, solo stili
+ * inline), identica a quella di Android 12+ e alla pagina di avvio
+ * public/app/avvio.html che iOS mostra subito dopo: icona maskable dello
+ * studio ritagliata in un cerchio al centro, sullo sfondo dell'app, senza
+ * nome (il nome serve solo alle iniziali, quando manca il logo).
  */
 export function StudioSplash({
   name,
   primaryColor,
   logoDataUrl,
-  width,
-  height,
+  pixelRatio,
 }: StudioSplashProps) {
-  const short = Math.min(width, height);
-  const logo = Math.round(short * 0.3);
+  const icon = LAUNCH_ICON_PT * pixelRatio;
+  const circle = LAUNCH_ICON_CIRCLE_PT * pixelRatio;
   return (
     <div
       style={{
         width: "100%",
         height: "100%",
         display: "flex",
-        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
         background: APP_BACKGROUND_COLOR,
-        color: DARK_TEXT_COLOR,
       }}
     >
       <div
         style={{
-          width: logo,
-          height: logo,
+          width: circle,
+          height: circle,
           display: "flex",
-          borderRadius: Math.round(logo * 0.22),
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: "50%",
           overflow: "hidden",
         }}
       >
-        <StudioAppIcon
-          name={name}
-          primaryColor={primaryColor}
-          logoDataUrl={logoDataUrl}
-          size={logo}
-          padding={0.1}
-        />
+        <div
+          style={{ width: icon, height: icon, display: "flex", flexShrink: 0 }}
+        >
+          <StudioAppIcon
+            name={name}
+            primaryColor={primaryColor}
+            logoDataUrl={logoDataUrl}
+            size={icon}
+            padding={MASKABLE_PADDING}
+          />
+        </div>
       </div>
     </div>
   );
