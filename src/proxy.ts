@@ -60,7 +60,9 @@ export const config = {
      * - _next/static, _next/image (asset di Next.js)
      * - favicon.ico e file statici (immagini, ecc.)
      * - pdfjs/ (worker e asset del visualizzatore dei PDF)
+     * - app/avvio.html (pagina di avvio statica della PWA, LAUNCH_PAGE_URL:
+     *   deve arrivare subito, senza rinnovo della sessione)
      */
-    "/((?!_next/static|_next/image|favicon.ico|pdfjs/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|pdfjs/|app/avvio\\.html$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

@@ -515,6 +515,13 @@ export const SERVICE_WORKER_URL = "/sw.js";
 export const SERVICE_WORKER_SCOPE = "/app";
 /** Pagina mostrata dal service worker senza rete: statica, senza dati. */
 export const OFFLINE_PAGE_URL = "/offline.html";
+/**
+ * Pagina di avvio dell'app installata (start_url del manifest): statica, con
+ * sfondo e logo, poi porta a /app. Da iOS 26 le immagini di avvio non sono più
+ * usate e iOS resta nero fino alla prima pagina disegnata. Dentro lo scope del
+ * service worker (senza rete: pagina offline), esclusa dal proxy.
+ */
+export const LAUNCH_PAGE_URL = "/app/avvio.html";
 
 /** Icona delle notifiche: quella della PWA, con il branding dello studio del dominio. */
 

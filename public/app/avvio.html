@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f8f7f4" />
+    <title>&#8203;</title>
+    <!--
+      Pagina di avvio dell'app installata (start_url del manifest), SOLO per
+      iPhone e iPad. Da iOS 26 le immagini apple-touch-startup-image non
+      vengono più usate: iOS resta nero finché la prima pagina non viene
+      disegnata. Questa pagina è statica (nessun proxy, nessuna query) e
+      riproduce la schermata di avvio di Android 12 e successivi: sfondo
+      dell'app e icona maskable dello studio del dominio (/icon/maskable,
+      white label) ritagliata in un cerchio, senza nome.
+      Android e gli altri sistemi hanno già la propria schermata di avvio:
+      passano subito a /app, prima che la pagina venga disegnata.
+      Il logo viene salvato nel localStorage (è un dato pubblico) così dal
+      secondo avvio compare già al primo fotogramma; a ogni avvio la copia si
+      aggiorna per il successivo, quindi un logo nuovo arriva da sé.
+      Nessun dato dello studio o del cliente nel file. Stili inline: gli asset
+      dell'app non sono ancora caricati.
+    -->
+    <script>
+      // come detectDevice (src/lib/pwa/device.ts): iPadOS si presenta come Mac con il touch
+      (function () {
+        var ua = navigator.userAgent;
+        var ios =
+          /iPhone|iPad|iPod/.test(ua) ||
+          (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        if (ios) return;
+        window.launchSkipped = true;
+        location.replace("/app");
+      })();
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #f8f7f4;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      /*
+       * Come la schermata di avvio di Android 12+: icona di 240 dp di cui si
+       * vede il cerchio centrale di 160 dp (i due terzi, come le icone
+       * adattive), quindi la zona sicura dell'icona maskable resta intera.
+       */
+      .icon {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 150ms ease-out;
+      }
+      .icon.visible {
+        opacity: 1;
+      }
+      .icon img {
+        width: 240px;
+        height: 240px;
+        flex: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .icon {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="icon" id="icon"><img id="logo" alt="" /></div>
+    <script>
+      (function () {
+        if (window.launchSkipped) return;
+        var KEY = "launch-icon";
+        var LOGO = "/icon/maskable";
+        var NEXT = "/app";
+        // icona visibile almeno per questo tempo, ma mai oltre MAX_MS in tutto
+        var MIN_VISIBLE_MS = 700;
+        var MAX_MS = 1500;
+
+        var started = Date.now();
+        var left = false;
+        var box = document.getElementById("icon");
+        var img = document.getElementById("logo");
+
+        function leave() {
+          if (left) return;
+          left = true;
+          location.replace(NEXT);
+        }
+
+        img.onload = function () {
+          box.className = "icon visible";
+          var elapsed = Date.now() - started;
+          setTimeout(leave, Math.max(0, MIN_VISIBLE_MS - elapsed));
+        };
+        img.onerror = leave;
+
+        var cached = null;
+        try {
+          cached = localStorage.getItem(KEY);
+        } catch (error) {}
+        // icona già salvata: piena dal primo fotogramma, senza dissolvenza
+        if (cached) box.className = "icon visible";
+        img.src = cached || LOGO;
+
+        // copia aggiornata per il prossimo avvio
+        if (window.fetch && window.FileReader) {
+          fetch(LOGO, { cache: "no-cache" })
+            .then(function (response) {
+              return response.ok ? response.blob() : null;
+            })
+            .then(function (blob) {
+              if (!blob || blob.type !== "image/png") return;
+              var reader = new FileReader();
+              reader.onload = function () {
+                try {
+                  localStorage.setItem(KEY, reader.result);
+                } catch (error) {}
+              };
+              reader.readAsDataURL(blob);
+            })
+            .catch(function () {});
+        }
+
+        setTimeout(leave, MAX_MS);
+      })();
+    </script>
+  </body>
+</html>
