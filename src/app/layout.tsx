@@ -8,7 +8,6 @@ import { INSTALL_PROMPT_CAPTURE } from "@/features/cliente/pwa/install-prompt";
 import { APP_BACKGROUND_COLOR } from "@/lib/constants/domain";
 import { copy } from "@/lib/copy/it";
 import { STRIP_EXTENSION_ATTRIBUTES } from "@/lib/dev/extension-attributes";
-import { SPLASH_SCREENS, splashMedia, splashPath } from "@/lib/pwa/splash";
 import {
   getPublicStudio,
   resolveStudio,
@@ -47,11 +46,11 @@ export const viewport: Viewport = {
 };
 
 /**
- * Meta di iOS e schermate di avvio (C-06) nel <head> della pagina già
- * pronta, non nei metadati in streaming: i metadati che dipendono dalla
- * richiesta Next li aggiunge in fondo al <body>, e iOS all'installazione non
- * trovava le immagini (avvio su schermo nero). Gli indirizzi non dipendono
- * dallo studio: è la route /splash a disegnare logo e nome del dominio.
+ * Meta di iOS (C-06) nel <head> della pagina già pronta, non nei metadati in
+ * streaming: i metadati che dipendono dalla richiesta Next li aggiunge in
+ * fondo al <body>, e iOS all'installazione non li trovava. Niente immagini
+ * apple-touch-startup-image: la schermata di avvio è la pagina statica
+ * public/app/avvio.html (start_url), una sola schermata invece di due.
  */
 function IosLaunchTags() {
   return (
@@ -59,14 +58,6 @@ function IosLaunchTags() {
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-      {SPLASH_SCREENS.map((screen) => (
-        <link
-          key={splashPath(screen)}
-          rel="apple-touch-startup-image"
-          media={splashMedia(screen)}
-          href={splashPath(screen)}
-        />
-      ))}
     </>
   );
 }

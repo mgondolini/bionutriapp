@@ -1,27 +1,19 @@
 import { expect, test } from "@playwright/test";
 
 import { LAUNCH_PAGE_URL } from "../src/lib/constants/domain";
-import { SPLASH_SCREENS, splashPath } from "../src/lib/pwa/splash";
 
 /*
- * Schermata di avvio su iPhone (C-06): i link apple-touch-startup-image e il
- * meta "capable" devono stare nel <head> dell'HTML che arriva dal server,
- * non nei metadati in streaming in fondo al <body> (iOS all'installazione
- * non li trovava e l'app si apriva su schermo nero).
+ * Meta di iOS nel <head> dell'HTML che arriva dal server, non nei metadati in
+ * streaming in fondo al <body> (iOS all'installazione non li trovava). Niente
+ * immagini di avvio: la schermata di avvio è la pagina qui sotto.
  */
-test("schermate di avvio iOS nel <head> e immagini disponibili", async ({
+test("meta di iOS nel <head>, nessuna immagine di avvio", async ({
   request,
 }) => {
   const html = await (await request.get("/login")).text();
   const head = html.slice(0, html.indexOf("</head>"));
   expect(head).toContain('name="apple-mobile-web-app-capable" content="yes"');
-  for (const screen of SPLASH_SCREENS) {
-    expect(head).toContain(`href="${splashPath(screen)}"`);
-  }
-
-  const image = await request.get(splashPath(SPLASH_SCREENS[0]!));
-  expect(image.ok()).toBe(true);
-  expect(image.headers()["content-type"]).toBe("image/png");
+  expect(html).not.toContain("apple-touch-startup-image");
 });
 
 /*
