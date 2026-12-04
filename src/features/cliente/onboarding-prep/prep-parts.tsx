@@ -49,7 +49,7 @@ export function timeOf(timestamp: string): string {
   return formatTimeInRome(timestamp);
 }
 
-/** "7 misure · inviate il 13 ottobre" oppure "7 misure". */
+/** "6 misure · inviate il 13 ottobre" oppure "6 misure". */
 export function measuresSummary(prep: PrepView): string {
   const total = prep.measures.total;
   return prep.status.measures === "done" && prep.measures.sentAt

@@ -210,7 +210,6 @@ test("il cliente si attiva, manda misure e foto di partenza e vede il riepilogo"
   await expect(page).toHaveURL(/\/app\/prepara\/misure$/);
   const values: Record<string, string> = {
     Peso: "68,5",
-    "Circ. Spalle": "102",
     "Circ. Vita": "84,0",
     "Circ. Ombelicale": "90,5",
     "Circ. Fianchi": "104",

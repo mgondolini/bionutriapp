@@ -2517,8 +2517,6 @@ export const copy = {
       /** Dove misurare; le misure senza suggerimento mostrano i valori ammessi. */
       hints: {
         weight: "Al mattino, dopo il bagno e prima di colazione.",
-        circ_shoulders:
-          "Nel punto più largo delle spalle, braccia lungo i fianchi.",
         circ_waist: "Nel punto più stretto del busto, a fine espirazione.",
         circ_navel: "All'altezza dell'ombelico.",
         circ_glutes: "Nel punto più largo dei glutei.",

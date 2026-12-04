@@ -280,11 +280,13 @@ content_path = "./supabase/templates/email_change.html"
 # subject = "You have been invited"
 # content_path = "./supabase/templates/invite.html"
 
-# Uncomment to customize notification email template
-# [auth.email.notification.password_changed]
-# enabled = true
-# subject = "Your password has been changed"
-# content_path = "./supabase/templates/password_changed_notification.html"
+# Avviso di sicurezza dopo ogni cambio di password (profilo, recupero, nuovo
+# link): nessun token, solo il link alla pagina di recupero se non è stato
+# l'utente. In produzione: Authentication › Emails › Security notifications.
+[auth.email.notification.password_changed]
+enabled = true
+subject = "La password è stata cambiata"
+content_path = "./supabase/templates/password_changed_notification.html"
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.

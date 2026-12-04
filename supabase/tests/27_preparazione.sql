@@ -35,7 +35,7 @@ create function pg_temp.entries_of_c6() returns int language sql security define
    where t.client_id = tests.id('c6') and m.frequency = 'monthly_30d';
 $$;
 
-select ok(pg_temp.monthly_total() = 7, 'le misure di partenza sono tutte le mensili: peso e 6 circonferenze');
+select ok(pg_temp.monthly_total() = 6, 'le misure di partenza sono tutte le mensili: peso e 5 circonferenze');
 
 -- ---------------------------------------------------------------------
 -- Misure di partenza
@@ -45,18 +45,18 @@ select lives_ok(
   format('select public.save_onboarding_measures(%L, %L)', private.today_rome() - 1, pg_temp.values_of(50)),
   'il cliente in Onboarding manda tutte le misure insieme'
 );
-select is(pg_temp.entries_of_c6(), 7, 'una registrazione per misura (la vita già presente è stata corretta)');
+select is(pg_temp.entries_of_c6(), 6, 'una registrazione per misura (la vita già presente è stata corretta)');
 select is(
-  (select count(*)::int from public.tracking_entries where created_by_role = 'client'), 7,
+  (select count(*)::int from public.tracking_entries where created_by_role = 'client'), 6,
   'le legge, scritte come del cliente'
 );
 select lives_ok(
   format('select public.save_onboarding_measures(%L, %L)', private.today_rome(), pg_temp.values_of(60)),
   'le corregge'
 );
-select is(pg_temp.entries_of_c6(), 7, 'la correzione non crea doppioni');
+select is(pg_temp.entries_of_c6(), 6, 'la correzione non crea doppioni');
 select is(
-  (select count(*)::int from public.tracking_entries where value = 60 and recorded_on = private.today_rome()), 7,
+  (select count(*)::int from public.tracking_entries where value = 60 and recorded_on = private.today_rome()), 6,
   'valori e data aggiornati'
 );
 select throws_ok(
@@ -103,7 +103,7 @@ select throws_ok(
 -- ---------------------------------------------------------------------
 select is(
   (select (measures_done, measures_total, photos_status, call_date)::text from public.my_onboarding_prep()),
-  (7, 7, 'draft', private.today_rome() + 30)::text,
+  (6, 6, 'draft', private.today_rome() + 30)::text,
   'il cliente legge il proprio stato: misure complete, foto in bozza, data della chiamata'
 );
 select tests.clear_authentication();
