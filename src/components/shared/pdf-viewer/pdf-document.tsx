@@ -82,20 +82,23 @@ export default function PdfDocument({
   url,
   onError,
   onPages,
+  onData,
 }: {
   url: string;
   onError: () => void;
   onPages?: (count: number) => void;
+  /** Contenuto del PDF già scaricato (per condividerlo: l'URL firmato scade). */
+  onData?: (data: Uint8Array) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<PDFViewer | null>(null);
   const zoomRef = useRef<Zoom>({ scale: 1, fit: 1 });
-  const callbacks = useRef({ onError, onPages });
+  const callbacks = useRef({ onError, onPages, onData });
   const [loaded, setLoaded] = useState(false);
   const [zoom, setZoom] = useState<Zoom>({ scale: 1, fit: 1 });
 
   useEffect(() => {
-    callbacks.current = { onError, onPages };
+    callbacks.current = { onError, onPages, onData };
   });
 
   useEffect(() => {
@@ -264,6 +267,14 @@ export default function PdfDocument({
         linkService.setDocument(document);
         setLoaded(true);
         callbacks.current.onPages?.(pages);
+        if (callbacks.current.onData) {
+          document.getData().then(
+            (data) => {
+              if (!abort.signal.aborted) callbacks.current.onData?.(data);
+            },
+            () => {},
+          );
+        }
       },
       () => {
         if (!abort.signal.aborted) callbacks.current.onError();

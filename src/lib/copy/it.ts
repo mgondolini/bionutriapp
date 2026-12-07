@@ -1565,6 +1565,9 @@ export const copy = {
       zoomOut: "Riduci",
       zoomPercent: (percent: number) => `${percent}%`,
       zoomReset: ", torna alla larghezza dello schermo",
+      share: "Condividi",
+      shareError:
+        "Non è stato possibile condividere il file. Prova con Scarica.",
     },
     notFound: "File non trovato.",
     notAvailable:

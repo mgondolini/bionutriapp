@@ -1,15 +1,23 @@
 "use client";
 
-import { ChevronLeft, Download, RotateCcw } from "lucide-react";
+import { ChevronLeft, Download, RotateCcw, Share } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
+import { toast } from "sonner";
 
 import { useOpenFile } from "@/components/shared/open-file-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { redirectIfSignedOut } from "@/lib/auth/session-expired";
 import { ROUTES } from "@/lib/constants/domain";
 import { copy } from "@/lib/copy/it";
+import { downloadFileName } from "@/lib/files/file-checks";
 import { cn } from "@/lib/utils";
 import {
   openFileAction,
@@ -47,6 +55,15 @@ export function PdfViewer({
   const [pages, setPages] = useState<number | null>(null);
   const [, startTransition] = useTransition();
   const download = useOpenFile(fileId, "download");
+  const [data, setData] = useState<Uint8Array | null>(null);
+
+  // Condivisione di file (WhatsApp, Mail…) dal menu del sistema: solo se il
+  // browser la offre (iPhone, Android, alcuni desktop)
+  const canShareFiles = useSyncExternalStore(
+    noSubscribe,
+    supportsFileShare,
+    () => false,
+  );
 
   const fetchFile = useCallback(() => {
     startTransition(async () => {
@@ -97,6 +114,17 @@ export function PdfViewer({
             </p>
           ) : null}
         </div>
+        {canShareFiles && file && data ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => sharePdf(data, file.title)}
+            className="shrink-0"
+          >
+            <Share aria-hidden="true" />
+            <span className="max-sm:sr-only">{t.share}</span>
+          </Button>
+        ) : null}
         <Button
           type="button"
           variant="outline"
@@ -113,6 +141,7 @@ export function PdfViewer({
         <PdfDocument
           url={state.file.url}
           onPages={setPages}
+          onData={canShareFiles ? setData : undefined}
           onError={() =>
             setState({ status: "error", message: t.error, file: state.file })
           }
@@ -133,6 +162,37 @@ export function PdfViewer({
       )}
     </div>
   );
+}
+
+const noSubscribe = () => () => {};
+
+function supportsFileShare(): boolean {
+  if (typeof navigator.share !== "function" || !navigator.canShare) {
+    return false;
+  }
+  try {
+    const probe = new File([], "prova.pdf", { type: "application/pdf" });
+    return navigator.canShare({ files: [probe] });
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Apre il menu di condivisione del sistema con il PDF già scaricato dal
+ * visualizzatore. `navigator.share` va chiamato subito nel clic (Safari lo
+ * permette solo durante il gesto), quindi niente attese prima. Solo il file,
+ * senza testo: WhatsApp con file e testo insieme a volte scarta il file.
+ */
+function sharePdf(data: Uint8Array, title: string) {
+  const file = new File([data as BlobPart], downloadFileName(title), {
+    type: "application/pdf",
+  });
+  navigator.share({ files: [file], title }).catch((error: unknown) => {
+    // menu chiuso senza scegliere un'app
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    toast.error(t.shareError);
+  });
 }
 
 function Status({ children }: { children: string }) {
